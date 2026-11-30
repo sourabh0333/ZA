@@ -18,47 +18,6 @@ export function meta(w) {
 }
 
 /**
- * Under the hero: every work on show in the showroom. "See it in the room"
- * walks back to the work and opens its card once there.
- */
-export function ShowroomWorks() {
-  const store = useGallery();
-  const visit = (w) => {
-    store.scrollTo(w.at);
-    // (the walk there takes 2.4 s: walk.js)
-    setTimeout(() => store.setOpen(w.id), 2600);
-  };
-  return (
-    <section id="works" className={styles.section} aria-labelledby="works-title">
-      <p className={styles.eyebrow}>In the showroom</p>
-      <h2 id="works-title" className={styles.title}>
-        {PRODUCTS.length} works, at home in every room.
-      </h2>
-      <p className={styles.body}>
-        Every work along the walk is from the Zigguratss collection, hung where it might live with you. Choose one to walk back to
-        it.
-      </p>
-      <ul className={styles.grid}>
-        {PRODUCTS.map((w) => (
-          <li key={w.id} className={styles.item}>
-            <div className={styles.itemImage}>
-              <Image src={w.image} alt={`${w.title}, by ${w.artist}`} fill sizes="(max-width: 640px) 100vw, 280px" />
-            </div>
-            <p className={styles.itemRoom}>{w.room}</p>
-            <p className={styles.itemTitle}>{w.title}</p>
-            <p className={styles.itemArtist}>{w.artist}</p>
-            <p className={styles.itemMeta}>{meta(w)}</p>
-            <button type="button" className={styles.itemLink} onClick={() => visit(w)}>
-              See it in the room
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/**
  * Over the showroom: the frame's hairlines, an eye icon on every work in view
  * (Scene.jsx keeps each on its work) that opens the work's card, the Rooms
  * menu and the fullscreen button.

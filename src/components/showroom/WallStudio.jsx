@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import PhotoWall, { SCALES } from "./PhotoWall";
 import { DEFAULT, FRAMES, fromSearch, MOUNTS, PAINTS, toSearch, wallHex, wallName, WORKS } from "./studio";
 import styles from "./showroom.module.css";
 
@@ -19,24 +20,65 @@ const SHAPES = [
   { id: "portrait", name: "Portrait" },
   { id: "square", name: "Square" },
 ];
+// where a work first hangs on a visitor's photo: centred, a little above the middle
+const PHOTO_START = { x: 0.5, y: 0.42 };
+
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3v10H4z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </svg>
+  );
+}
 
 /**
  * "Design your wall", under the showroom: a live 3D preview of one of the
  * home's walls (WallScene.jsx) beside three steps, the wall's colour, the
  * work from the Zigguratss catalogue (hung at its real size) and its frame and
  * mount, and a summary. The design is kept in the page's address, so "Copy
- * link" shares exactly what is on screen.
+ * link" shares exactly what is on screen. An artwork's page opens it with
+ * that artwork on the wall (`art`). Instead of the room, a visitor can use a
+ * photo of their own wall (PhotoWall.jsx): it stays on their device, and the
+ * work is dragged and sized on it.
  */
-export default function WallStudio() {
+export default function WallStudio({ art }) {
   const search = useSyncExternalStore(noSubscribe, getSearch, getServerSearch);
   const rotate = useSyncExternalStore(noSubscribe, finePointer, () => false);
   const [chosen, setChosen] = useState(null);
-  const design = chosen ?? fromSearch(search);
+  const defaults = art ? { ...DEFAULT, art } : DEFAULT;
+  const design = chosen ?? fromSearch(search, defaults);
   const [shape, setShape] = useState("all");
   const [copied, setCopied] = useState(false);
   // the 3D preview starts only as the studio comes near the screen
   const [near, setNear] = useState(false);
   const sectionRef = useRef(null);
+  // the visitor's photo of their wall (an object URL: it never leaves the device)
+  const [photo, setPhoto] = useState(null);
+  const [photoPos, setPhotoPos] = useState(PHOTO_START);
+  const [photoScale, setPhotoScale] = useState(1);
+  const fileRef = useRef(null);
+  const photoRef = useRef(null);
+
+  // (the photo's object URL is let go of when the studio closes)
+  useEffect(() => () => photoRef.current && URL.revokeObjectURL(photoRef.current), []);
+
+  const choosePhoto = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !file.type.startsWith("image/")) return;
+    if (photoRef.current) URL.revokeObjectURL(photoRef.current);
+    photoRef.current = URL.createObjectURL(file);
+    setPhoto(photoRef.current);
+    setPhotoPos(PHOTO_START);
+    setPhotoScale(1);
+  };
+
+  const removePhoto = () => {
+    if (photoRef.current) URL.revokeObjectURL(photoRef.current);
+    photoRef.current = null;
+    setPhoto(null);
+  };
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "600px 0px" });
@@ -46,14 +88,14 @@ export default function WallStudio() {
 
   const set = (patch) => {
     // (from the address, which every change writes at once: quick clicks build on each other)
-    const next = { ...fromSearch(window.location.search), ...patch };
+    const next = { ...fromSearch(window.location.search, defaults), ...patch };
     setChosen(next);
     setCopied(false);
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${toSearch(next)}${window.location.hash}`);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${toSearch(next, window.location.search)}${window.location.hash}`);
   };
 
   const copy = async () => {
-    const url = `${window.location.origin}${window.location.pathname}${toSearch(design)}#design`;
+    const url = `${window.location.origin}${window.location.pathname}${toSearch(design, window.location.search)}#design`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -83,16 +125,51 @@ export default function WallStudio() {
 
       <div className={styles.studioGrid}>
         <div className={styles.preview} style={{ "--wall": wallHex(design.wall) }}>
-          {near && <WallScene design={design} rotate={rotate} />}
-          {rotate && <p className={styles.previewHint}>Drag to look from the side</p>}
+          {photo ? (
+            <>
+              <PhotoWall
+                photo={photo}
+                work={work}
+                frame={design.frame}
+                mount={design.mount}
+                pos={photoPos}
+                scale={photoScale}
+                onMove={setPhotoPos}
+              />
+              <p className={`${styles.previewHint} ${styles.photoHint}`}>Drag the work to place it</p>
+              <div className={styles.photoTools}>
+                <label className={styles.photoSize}>
+                  <span>Size</span>
+                  <input
+                    type="range"
+                    min={SCALES.min * 100}
+                    max={SCALES.max * 100}
+                    step={5}
+                    value={Math.round(photoScale * 100)}
+                    onChange={(e) => setPhotoScale(Number(e.target.value) / 100)}
+                    aria-label="Size of the work on your photo"
+                  />
+                </label>
+                <button type="button" className={styles.photoToolButton} onClick={removePhoto}>
+                  Back to the room
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {near && <WallScene design={design} rotate={rotate} />}
+              {rotate && <p className={styles.previewHint}>Drag to look from the side</p>}
+            </>
+          )}
         </div>
 
         <div className={styles.panel}>
           <fieldset className={styles.step}>
             <legend className={styles.stepLabel}>
-              <span>01</span> Wall colour <em>{wallName(design.wall)}</em>
+              <span>01</span> Your wall <em>{photo ? "Your photo" : wallName(design.wall)}</em>
             </legend>
-            <div className={styles.swatches}>
+            {/* (the paints are for the room: with a photo, its own wall shows) */}
+            <div className={styles.swatches} data-disabled={Boolean(photo)}>
               {PAINTS.map((p) => (
                 <button
                   key={p.id}
@@ -113,6 +190,29 @@ export default function WallStudio() {
                   onChange={(e) => set({ wall: e.target.value })}
                 />
               </label>
+            </div>
+            <div className={styles.photoRow}>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={choosePhoto} />
+              {photo ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className={styles.photoThumb} src={photo} alt="Your wall" />
+                  <button type="button" className={styles.chip} onClick={() => fileRef.current?.click()}>
+                    Change photo
+                  </button>
+                  <button type="button" className={styles.chip} onClick={removePhoto}>
+                    Remove photo
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className={styles.photoButton} onClick={() => fileRef.current?.click()}>
+                    <CameraIcon />
+                    Use a photo of your wall
+                  </button>
+                  <span className={styles.photoNote}>Your photo stays on your device.</span>
+                </>
+              )}
             </div>
           </fieldset>
 
@@ -192,14 +292,15 @@ export default function WallStudio() {
               </p>
               <p className={styles.summaryMeta}>
                 {frame.name}
-                {design.frame !== "none" && mount.width > 0 ? `, ${mount.name.toLowerCase()} mount` : ""} &middot; {wallName(design.wall)} wall
+                {design.frame !== "none" && mount.width > 0 ? `, ${mount.name.toLowerCase()} mount` : ""} &middot;{" "}
+                {photo ? "on your own wall" : `${wallName(design.wall)} wall`}
               </p>
             </div>
             <div className={styles.summaryActions}>
               <button type="button" className={styles.action} onClick={copy}>
                 {copied ? "Link copied" : "Copy link"}
               </button>
-              <button type="button" className={styles.actionQuiet} onClick={() => set(DEFAULT)}>
+              <button type="button" className={styles.actionQuiet} onClick={() => set(defaults)}>
                 Start again
               </button>
             </div>

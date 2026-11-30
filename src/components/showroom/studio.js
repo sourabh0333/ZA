@@ -51,17 +51,17 @@ export const WORKS = catalogue.map((w) => {
 
 export const DEFAULT = { wall: "greige", art: WORKS[0].id, frame: "walnut", mount: "slim" };
 
-/** A design from the page's address (anything missing or unknown falls back to the default). */
-export function fromSearch(search) {
+/** A design from the page's address (anything missing or unknown falls back to `defaults`). */
+export function fromSearch(search, defaults = DEFAULT) {
   const q = new URLSearchParams(search);
-  const pick = (key, list) => (list.some((x) => x.id === q.get(key)) ? q.get(key) : DEFAULT[key]);
+  const pick = (key, list) => (list.some((x) => x.id === q.get(key)) ? q.get(key) : defaults[key]);
   const wall = /^[0-9a-f]{6}$/i.test(q.get("wall") ?? "") ? `#${q.get("wall")}` : pick("wall", PAINTS);
   return { wall, art: pick("art", WORKS), frame: pick("frame", FRAMES), mount: pick("mount", MOUNTS) };
 }
 
-/** The page's address for a design. */
-export function toSearch(design) {
-  const q = new URLSearchParams();
+/** The page's address for a design, keeping whatever else the address says (an artwork page's view). */
+export function toSearch(design, search = "") {
+  const q = new URLSearchParams(search);
   q.set("wall", design.wall.startsWith("#") ? design.wall.slice(1) : design.wall);
   q.set("art", design.art);
   q.set("frame", design.frame);

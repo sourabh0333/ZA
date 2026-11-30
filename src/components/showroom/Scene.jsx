@@ -21,7 +21,9 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import "./grade";
+import People, { stagePeople } from "../gallery/People";
 import { DOORS, FOV, PRODUCTS, samplePath } from "./path";
+import { RESIDENT_URLS, RESIDENTS } from "./residents";
 // (the showroom's store is provided through the gallery's context, so the shared header finds it too)
 import { useGallery as useShowroom } from "../gallery/store";
 import styles from "../gallery/gallery.module.css";
@@ -31,7 +33,8 @@ import styles from "../gallery/gallery.module.css";
 // size of the glass), a few warm lights in each room, the garden view outside
 // as the background and, blurred, as the reflections; graded like the
 // gallery (AgX and the same contrast lift in every material's shader); the
-// camera on the walk, and each work's eye icon and card kept on it.
+// camera on the walk, and each work's eye icon and card kept on it. The
+// people (residents.js) come once the walk is showing.
 export const MODEL_URL = "/showroom/model/showroom.glb";
 export const SKY_URL = "/showroom/sky.webp";
 RectAreaLightUniformsLib.init();
@@ -42,6 +45,7 @@ useLoader.preload(TextureLoader, SKY_URL);
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 const UPLOAD_BUDGET = 40; // ms of texture uploads per frame while the intro covers the view
+const LIVE_UPLOAD_BUDGET = 4; // ms per frame once the walk is showing (the people's textures)
 const DESIGN_HALF_H = Math.tan(MathUtils.degToRad(31)); // the walk is composed for a 4:3 screen
 const MAX_FOV = 72; // vertical; wider and the rooms start to bend
 // scroll progress over which the first view's welcome fades out
@@ -65,15 +69,19 @@ const LIGHTS = [
   [8.8, 2.4, -8.6, 5, 7], // dining room
   [13.2, 2.6, -8.5, 6, 8], [15.2, 2.6, -10.8, 3, 6], // kitchen
   [11.2, 2.6, -2.4, 5, 7], // bedroom
-  [14.7, 2.6, -2.4, 4, 6], // bathroom
+  [2.6, 2.6, -2.5, 5, 7], // study
+  [15.4, 2.6, -2.4, 5, 7], [17.8, 2.6, -2.4, 4, 6], // sitting room
 ];
 // Daylight from each window: [centre x, y, z, width, height, the point it faces, intensity]
 const WINDOWS = [
   [5.5, 1.3, -11.95, 9.8, 2.6, [5.5, 1.3, 0], 2.5], // the garden glass
   [13.4, 1.72, -11.95, 3.6, 1.35, [13.4, 1.0, -6], 3], // over the kitchen sink
   [11.0, 1.5, -0.05, 2.8, 2.1, [11.0, 1.2, -5], 2.5], // the bedroom's
-  [14.7, 1.5, -0.05, 1.4, 1.0, [14.7, 1.0, -5], 3], // the bathroom's
+  [2.6, 1.575, -0.05, 2.2, 1.65, [2.6, 1.2, -5], 2.5], // the study's
+  [16.2, 1.5, -0.05, 3.2, 2.1, [16.2, 1.2, -5], 2.5], // the sitting room's
 ];
+// how strongly the garden's reflections light the people (the rooms' lights do the rest)
+const PEOPLE_LIGHT = 0.8;
 
 /** Lights the rooms live: the room lights and a dim sky-and-floor fill, added
  * to the model so its shaders are compiled for them from the start. */
@@ -188,6 +196,8 @@ function Rooms({ onReady }) {
   useMemo(() => light(gltf.scene, gl), [gltf, gl]);
   useGarden();
   const [shown, setShown] = useState(false);
+  const [live, setLive] = useState(false);
+  const [residents, setResidents] = useState(null);
   const onReadyRef = useRef(onReady);
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -218,6 +228,7 @@ function Rooms({ onReady }) {
       await nextFrame();
       if (cancelled) return;
       store.setPrep(1);
+      setLive(true);
       onReadyRef.current?.();
     })();
     return () => {
@@ -225,7 +236,46 @@ function Rooms({ onReady }) {
     };
   }, [gl, camera, root, gltf, store]);
 
-  return shown ? <primitive object={gltf.scene} /> : null;
+  // Once the walk is showing, the people: fetched, their shaders compiled and
+  // their textures uploaded a few milliseconds per frame, then shown (so the
+  // walk never waits on them, nor stutters as they come)
+  useEffect(() => {
+    if (!live) return undefined;
+    let cancelled = false;
+    (async () => {
+      const loader = withMeshopt(new GLTFLoader());
+      const gltfs = await Promise.all(RESIDENT_URLS.map((url) => loader.loadAsync(url)));
+      if (cancelled) return;
+      const env = root.environment;
+      const people = stagePeople(
+        RESIDENTS.map((p) => ({ ...p, light: PEOPLE_LIGHT })),
+        gltfs,
+        [env, env, env],
+      );
+      const all = new Group();
+      all.add(...people.group);
+      await gl.compileAsync(all, camera, root);
+      all.remove(...people.group);
+      const textures = people.group.flatMap(texturesOf);
+      while (textures.length && !cancelled) {
+        await nextFrame();
+        const start = performance.now();
+        do gl.initTexture(textures.shift());
+        while (textures.length && performance.now() - start < LIVE_UPLOAD_BUDGET);
+      }
+      if (!cancelled) setResidents(people);
+    })().catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [live, gl, camera, root]);
+
+  return shown ? (
+    <>
+      <primitive object={gltf.scene} />
+      {residents && <People staged={residents} live />}
+    </>
+  ) : null;
 }
 
 const tmpPos = new Vector3();
@@ -234,13 +284,13 @@ const eye = new Vector3();
 const eyeView = new Vector3();
 const PRODUCT_POS = new Map(PRODUCTS.map((w) => [w.id, new Vector3(...w.pos)]));
 
-/** Where a point is on screen in px, or null if it is behind the camera or not well inside the screen. */
-function onScreen(p, camera, size) {
+/** Where a point is on screen in px, or null if it is behind the camera or not well inside the screen (below `top`). */
+function onScreen(p, camera, size, top = 0) {
   if (eyeView.copy(p).applyMatrix4(camera.matrixWorldInverse).z > -0.2) return null;
   eye.copy(p).project(camera);
   const x = ((eye.x + 1) / 2) * size.width;
   const y = ((1 - eye.y) / 2) * size.height;
-  if (x < EYE_EDGE || x > size.width - EYE_EDGE || y < EYE_EDGE || y > size.height - BOTTOM_BAR) return null;
+  if (x < EYE_EDGE || x > size.width - EYE_EDGE || y < top + EYE_EDGE || y > size.height - BOTTOM_BAR) return null;
   return { x, y };
 }
 
@@ -263,7 +313,8 @@ function syncFrame(store, camera, size, dt, flags) {
     const el = store.eyeEls.get(w.id);
     if (!el) continue;
     // (a margin either side: the camera eases to a stop a hair short of it)
-    const at = p >= w.range[0] - RANGE_MARGIN && p <= w.range[1] + RANGE_MARGIN ? onScreen(PRODUCT_POS.get(w.id), camera, size) : null;
+    const at =
+      p >= w.range[0] - RANGE_MARGIN && p <= w.range[1] + RANGE_MARGIN ? onScreen(PRODUCT_POS.get(w.id), camera, size, store.inset) : null;
     const show = Boolean(at);
     if (show !== flags.eyes[w.id]) {
       flags.eyes[w.id] = show;
@@ -282,7 +333,7 @@ function syncFrame(store, camera, size, dt, flags) {
       const h = card.offsetHeight;
       const left = openAt.x > size.width * 0.55;
       const x = left ? openAt.x - CARD_GAP - w : openAt.x + CARD_GAP;
-      const top = (store.headerEl?.offsetHeight ?? 64) + 12;
+      const top = (store.headerEl?.offsetHeight ?? 0) + store.inset + 12;
       const y = Math.min(Math.max(openAt.y - 24, top), size.height - BOTTOM_BAR - h);
       card.style.transform = `translate3d(${Math.min(Math.max(x, EDGE), size.width - w - EDGE).toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       card.setAttribute("data-side", left ? "left" : "right");

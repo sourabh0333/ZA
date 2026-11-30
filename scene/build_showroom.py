@@ -5,17 +5,18 @@ Run: ZA_SCENE=showroom tools/blender-4.5.15-windows-x64/blender.exe -b --factory
 
 The plan follows how homes are zoned: a foyer at the front door opens onto
 the public rooms, one light open space along the garden front (living room,
-dining room, kitchen) behind floor-to-ceiling glass; a door from there leads
-to the private side, a bedroom with its own bathroom. Furniture keeps the
-usual clearances (45-50 cm sofa to coffee table, 90 cm behind dining chairs,
-90 cm counters, a 120 cm kitchen aisle, 90 cm at the bed's foot).
+dining room, kitchen) behind floor-to-ceiling glass; beside the foyer, a
+study; a door from the kitchen leads to a sitting room, and one from the
+open space to the private side, the bedroom. Furniture keeps the usual clearances (45-50 cm
+sofa to coffee table, 90 cm behind dining chairs, 90 cm counters, a 120 cm
+kitchen aisle, 90 cm at the bed's foot).
 
     y 12 +---------------- glass ------------+---- window ----+
          |  LIVING ROOM        |  DINING     |     KITCHEN    |
-    y  5 +---------+  open  +--+---door------+----------------+
-         | (closed)|  FOYER |    BEDROOM       |  BATHROOM     |
-    y  0 +---------+--door--+-----window-------+---window------+
-        x 0       5.2      8.4               13.4             16
+    y  5 +---------+  open  +--+---door------+---------door---+------+
+         |  STUDY  d  FOYER |    BEDROOM       |  SITTING ROOM        |
+    y  0 +-window--+--door--+-----window-------+------window---------+
+        x 0       5.2      8.4               13.4             16      19
 
 Blender coordinates: X east, Y north, Z up, metres. The rooms are lit live
 on the website (src/components/showroom/Scene.jsx), not baked; the view
@@ -50,6 +51,7 @@ INT = 0.12           # interior walls (centred on them)
 EYE = 1.55
 FOV = 50             # vertical field of view, degrees (website)
 W, D = 16.0, 12.0    # the plan
+W2 = 19.0            # the front's east end: the sitting room reaches past the kitchen
 SPLIT = 5.0          # the wall between the garden rooms and the front ones
 G = "home"           # one collection: nothing is baked
 
@@ -85,7 +87,7 @@ def marble(size, seed, base, cloud, vein, vein_w=0.03, warp=1.6):
     return T.lin_to_srgb(rgb)
 
 
-# oak plank floors through the house, marble in the foyer, terrazzo in the bathroom
+# oak plank floors through the house, marble in the foyer
 mk("oak_floor", ws("oak_floor", T.tinted_albedo("wood_floor", (1.0, 0.92, 0.8), sat=0.7, target=0.28),
                    T.roughness("wood_floor", 0.8, 0.05), T.normal("wood_floor")), normal_strength=0.4, web={"env": 0.5})
 mk("marble_white", ws("marble_white", marble(1024, 4, (0.72, 0.71, 0.68), (0.6, 0.59, 0.57), (0.22, 0.21, 0.2), 0.018)),
@@ -366,26 +368,29 @@ def downlight(name, x, y):
 print("[home] shell")
 FOYER = (5.2, 8.4)
 BED = (8.4, 13.4)
-BATH = (13.4, W)
+SIT = (13.4, W2)
 DINING_X1 = 10.6
 FRONT_DOOR = (6.3, 7.3)
 GLAZING = (0.6, 10.4)        # the garden front's floor-to-ceiling glass
 KITCHEN_WIN = (11.6, 15.2)
 BED_WIN = (9.6, 12.4)
-BATH_WIN = (14.0, 15.4)
+STUDY_WIN = (1.5, 3.7)
+SIT_WIN = (14.6, 17.8)
 FOYER_OPEN = (5.45, 8.15)
 BED_DOOR = (10.2, 11.05)
-BATH_DOOR = (3.8, 4.65)      # along y, in the wall at x 13.4
+STUDY_DOOR = (3.75, 4.6)     # along y, in the foyer's west wall
+SIT_DOOR = (14.4, 15.25)     # in the split wall, from the kitchen (between its console and tall units)
+SN = SPLIT - INT / 2         # the split wall's south face (the front rooms' north wall)
 FW = FOYER[0] + INT / 2      # the foyer's west and east wall faces
 FE = FOYER[1] - INT / 2
 SW = SPLIT + INT / 2         # the split wall's north face (the garden rooms' south wall)
 
-# floors: oak, with marble in the foyer and terrazzo in the bathroom
+# floors: oak, with marble in the foyer; the sitting room's end past the kitchen
 box("Floor", G, M["oak_floor"], (W + 0.5, D + 0.5, 0.1), (W / 2, D / 2, -0.1), tile=2.4)
+box("FloorEast", G, M["oak_floor"], (W2 - W + 0.25, SPLIT + 0.5, 0.1), ((W + W2 + 0.25) / 2, SPLIT / 2, -0.1), tile=2.4)
 box("FoyerFloor", G, M["marble_white"], (FE - FW, SPLIT - INT / 2, 0.004), ((FW + FE) / 2, (SPLIT - INT / 2) / 2, 0.0), tile=1.6)
-box("BathFloor", G, M["terrazzo"], (BATH[1] - BATH[0] - INT / 2, SPLIT - INT / 2, 0.004),
-    ((BATH[0] + INT / 2 + BATH[1]) / 2, (SPLIT - INT / 2) / 2, 0.0), tile=1.4)
 box("Ceiling", G, M["ceiling"], (W + 0.5, D + 0.5, 0.12), (W / 2, D / 2, H), tile=3.0)
+box("CeilingEast", G, M["ceiling"], (W2 - W + 0.25, SPLIT + 0.5, 0.12), ((W + W2 + 0.25) / 2, SPLIT / 2, H), tile=3.0)
 # the terrace outside the glass
 box("Terrace", G, M["paving"], (12.0, 4.0, 0.1), (5.2, D + EXT + 2.0, -0.12), tile=1.2)
 box("TerraceStep", G, M["paving"], (12.0, 0.4, 0.06), (5.2, D + EXT + 4.2, -0.22), tile=1.2)
@@ -393,20 +398,26 @@ box("TerraceStep", G, M["paving"], (12.0, 0.4, 0.06), (5.2, D + EXT + 4.2, -0.22
 # exterior walls (wholly outside the plan's lines), with their openings
 wall("ExtN", M["wall"], (0, D), (W, D), EXT, [(GLAZING[0], GLAZING[1], 0.0, 2.6), (KITCHEN_WIN[0], KITCHEN_WIN[1], 1.05, 2.4)],
      side=1)
-wall("ExtS", M["wall"], (W, 0), (0, 0), EXT, [(W - BED_WIN[1], W - BED_WIN[0], 0.45, 2.55), (W - BATH_WIN[1], W - BATH_WIN[0], 1.0, 2.0),
-                                              (W - FRONT_DOOR[1], W - FRONT_DOOR[0], 0.0, 2.3)], side=1)
+wall("ExtS", M["wall"], (W2, 0), (0, 0), EXT, [(W2 - SIT_WIN[1], W2 - SIT_WIN[0], 0.45, 2.55), (W2 - BED_WIN[1], W2 - BED_WIN[0], 0.45, 2.55),
+                                                (W2 - FRONT_DOOR[1], W2 - FRONT_DOOR[0], 0.0, 2.3),
+                                                (W2 - STUDY_WIN[1], W2 - STUDY_WIN[0], 0.75, 2.4)], side=1)
 wall("ExtW", M["wall"], (0, 0), (0, D), EXT, side=1)
-wall("ExtE", M["wall"], (W, D), (W, 0), EXT, side=1)
+wall("ExtE", M["wall"], (W, D), (W, SPLIT + INT / 2), EXT, side=1)
+# (the sitting room's end, past the kitchen: its garden side and its east wall)
+wall("ExtNE", M["wall"], (W, SPLIT + INT / 2), (W2 + EXT, SPLIT + INT / 2), EXT, side=1)
+wall("ExtE2", M["wall"], (W2, SPLIT + INT / 2), (W2, 0), EXT, side=1)
 window("GardenGlass", GLAZING[0], GLAZING[1], D + EXT / 2, 0.0, 2.6, mullions=5)
 window("KitchenWin", KITCHEN_WIN[0], KITCHEN_WIN[1], D + EXT / 2, 1.05, 2.4, mullions=2)
 window("BedWin", BED_WIN[0], BED_WIN[1], -EXT / 2, 0.45, 2.55, mullions=1)
-window("BathWin", BATH_WIN[0], BATH_WIN[1], -EXT / 2, 1.0, 2.0, mullions=1)
+window("StudyWin", STUDY_WIN[0], STUDY_WIN[1], -EXT / 2, 0.75, 2.4, mullions=1)
+window("SitWin", SIT_WIN[0], SIT_WIN[1], -EXT / 2, 0.45, 2.55, mullions=2)
 
 # interior walls; the doorways keep their doors slid away into the walls
-wall("Split", M["wall"], (0, SPLIT), (W, SPLIT), INT, [(FOYER_OPEN[0], FOYER_OPEN[1], 0.0, 2.45), (BED_DOOR[0], BED_DOOR[1], 0.0, 2.2)])
-wall("FoyerW", M["wall"], (FOYER[0], 0), (FOYER[0], SPLIT), INT)
+wall("Split", M["wall"], (0, SPLIT), (W2, SPLIT), INT, [(FOYER_OPEN[0], FOYER_OPEN[1], 0.0, 2.45), (BED_DOOR[0], BED_DOOR[1], 0.0, 2.2),
+                                                        (SIT_DOOR[0], SIT_DOOR[1], 0.0, 2.2)])
+wall("FoyerW", M["wall"], (FOYER[0], 0), (FOYER[0], SPLIT), INT, [(STUDY_DOOR[0], STUDY_DOOR[1], 0.0, 2.2)])
 wall("FoyerE", M["wall"], (FOYER[1], 0), (FOYER[1], SPLIT), INT)
-wall("BedBath", M["wall"], (BATH[0], 0), (BATH[0], SPLIT), INT, [(BATH_DOOR[0], BATH_DOOR[1], 0.0, 2.2)])
+wall("BedSit", M["wall"], (SIT[0], 0), (SIT[0], SPLIT), INT)
 # the bedroom's side walls a deeper greige (a thin skin over the white)
 box("BedSkinE", G, M["wall_greige"], (0.006, SPLIT - INT, H - 0.09), (BED[1] - INT / 2 - 0.003, SPLIT / 2, 0.09), tile=2.0)
 box("BedSkinW", G, M["wall_greige"], (0.006, SPLIT - INT, H - 0.09), (BED[0] + INT / 2 + 0.003, SPLIT / 2, 0.09), tile=2.0)
@@ -427,7 +438,8 @@ def door_frame(name, axis, a, b, line, head):
 
 
 door_frame("BedDoor", "x", BED_DOOR[0], BED_DOOR[1], SPLIT, 2.2)
-door_frame("BathDoor", "y", BATH_DOOR[0], BATH_DOOR[1], BATH[0], 2.2)
+door_frame("StudyDoor", "y", STUDY_DOOR[0], STUDY_DOOR[1], FOYER[0], 2.2)
+door_frame("SitDoor", "x", SIT_DOOR[0], SIT_DOOR[1], SPLIT, 2.2)
 
 
 def door_leaf(door_id, hinge, along, width, axis):
@@ -448,15 +460,18 @@ def door_leaf(door_id, hinge, along, width, axis):
         lever["door"] = door_id
 
 
-# the bedroom's door hangs on its east jamb and opens into the bedroom; the
-# bathroom's on its north jamb, opening into the bathroom
+# the bedroom's door hangs on its east jamb, the sitting room's on its west
+# one (so it swings back clear of the way in), both opening into the rooms;
+# the study's on its north jamb, opening into it
 door_leaf("bed", (BED_DOOR[1] - 0.01, SPLIT), -1, BED_DOOR[1] - BED_DOOR[0] - 0.02, "x")
-door_leaf("bath", (BATH[0], BATH_DOOR[1] - 0.01), -1, BATH_DOOR[1] - BATH_DOOR[0] - 0.02, "y")
+door_leaf("study", (FOYER[0], STUDY_DOOR[1] - 0.01), -1, STUDY_DOOR[1] - STUDY_DOOR[0] - 0.02, "y")
+door_leaf("sit", (SIT_DOOR[0] + 0.01, SPLIT), 1, SIT_DOOR[1] - SIT_DOOR[0] - 0.02, "x")
 # the front door: walnut, a long brass pull
 box("FrontDoor", G, M["walnut"], (FRONT_DOOR[1] - FRONT_DOOR[0], 0.06, 2.3), ((FRONT_DOOR[0] + FRONT_DOOR[1]) / 2, -0.1, 0.0), tile=1.0)
 cylinder("FrontPull", G, M["brass"], 0.014, 1.0, Matrix.Translation((FRONT_DOOR[1] - 0.12, -0.05, 0.65)), segments=12)
 for i, (x, y) in enumerate(((6.8, 1.4), (6.8, 3.6), (2.5, 8.5), (4.5, 6.5), (8.8, 7.3), (8.8, 10.0), (12.0, 7.0), (14.3, 7.0),
-                            (12.0, 10.2), (14.3, 10.2), (10.4, 2.5), (12.6, 3.8), (14.7, 1.4), (14.7, 3.4))):
+                            (12.0, 10.2), (14.3, 10.2), (10.4, 2.5), (12.6, 3.8), (2.6, 1.7), (2.6, 3.7),
+                            (14.9, 2.4), (17.3, 1.2), (17.3, 3.7))):
     downlight(f"Down{i}", x, y)
 
 # ================================================================== foyer
@@ -611,12 +626,13 @@ battens("IslandFlutesE", M["walnut"], CORE_Y0 + 0.03, IY1 - 0.03, IX1 - 0.05, 0.
 box("Hob", G, M["glass_black"], (0.7, 0.5, 0.006), (13.75, (IY0 + IY1) / 2 + 0.1, TOP_Z))
 place("bar_chair_round_01", "Stool", [at(x, IY0 - 0.22, 0.0, 90 + random.uniform(-12, 12), 0.92) for x in (12.35, 12.95, 13.55)])
 place("modern_ceiling_lamp_01", "IslandGlobe", [Matrix.Translation((x, (IY0 + IY1) / 2, 1.8 - 0.22)) for x in (12.6, 13.9)])
-# a slim console on the south wall under the kitchen's work
-box("KitchenConsole", G, M["walnut_dark"], (1.5, 0.35, 0.04), (13.6, SW + 0.175, 0.86), bevel=0.003)
-for x in (12.92, 14.28):
+# a slim console on the south wall, a jug, cookbooks and a brass vase on it
+box("KitchenConsole", G, M["walnut_dark"], (1.5, 0.35, 0.04), (13.25, SW + 0.175, 0.86), bevel=0.003)
+for x in (12.57, 13.93):
     box(f"KitchenConsoleLeg{x}", G, M["steel_black"], (0.03, 0.3, 0.86), (x, SW + 0.175, 0.0))
-place("ceramic_vase_04", "KitchenConsoleJug", [at(13.05, SW + 0.17, 0.9, 0, 1.0)])
-place("book_encyclopedia_set_01", "Cookbooks", [at(13.85, SW + 0.18, 0.9, 0, 0.55)])
+place("ceramic_vase_04", "KitchenConsoleJug", [at(12.7, SW + 0.17, 0.9, 0, 1.0)])
+place("book_encyclopedia_set_01", "Cookbooks", [at(13.25, SW + 0.18, 0.9, 0, 0.55)])
+place("brass_vase_01", "KitchenConsoleVase", [at(13.7, SW + 0.17, 0.9, 0, 0.6)])
 
 # ================================================================ bedroom
 # The bed against the east wall under a wide work, an upholstered headboard,
@@ -653,55 +669,83 @@ place("potted_plant_04", "BedPlant", [at(10.5, 0.5, 0.48, 0, 1.0)])
 curtain("CurtainBedW", M["linen_sand"], 9.0, 9.7, 0.2)
 curtain("CurtainBedE", M["linen_sand"], 12.3, 13.0, 0.2)
 
-# =============================================================== bathroom
-# A freestanding tub under the window before a rose onyx wall, a floating
-# walnut vanity with two basins under a long lit mirror, a wall-hung WC, a
-# glass-screened shower in the far corner, a towel ladder.
-print("[home] bathroom")
-BW = BATH[0] + INT / 2
-for nm, (x0, x1, z0, z1) in (("L", (BW, BATH_WIN[0], 0, H)), ("R", (BATH_WIN[1], W, 0, H)),
-                              ("B", (BATH_WIN[0], BATH_WIN[1], 0, 1.0)), ("T", (BATH_WIN[0], BATH_WIN[1], 2.0, H))):
-    box(f"Onyx{nm}", G, M["onyx"], (x1 - x0, 0.02, z1 - z0), ((x0 + x1) / 2, 0.01, z0), tile=2.4)
-TUB = Vector((14.7, 0.62, 0.004))
-outer = soft("Tub", M["porcelain"], (1.7, 0.82, 0.58), TUB, 0.32, segments=6)
-inner = soft("TubHollow", M["porcelain"], (1.54, 0.66, 0.6), TUB + Vector((0, 0, 0.1)), 0.28, segments=6)
-mod = outer.modifiers.new("hollow", "BOOLEAN")
-mod.operation, mod.solver, mod.object = "DIFFERENCE", "EXACT", inner
-with bpy.context.temp_override(object=outer, active_object=outer):
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-bpy.data.objects.remove(inner)
-cylinder("TubFiller", G, M["steel_black"], 0.014, 0.95, Matrix.Translation((TUB.x - 1.0, TUB.y + 0.1, 0.0)), segments=10)
-cylinder("TubSpout", G, M["steel_black"], 0.011, 0.18,
-         Matrix.Translation((TUB.x - 1.0, TUB.y + 0.1, 0.93)) @ Matrix.Rotation(math.radians(90), 4, "Y"), segments=10)
-# the vanity on the east wall
-VY0, VY1 = 1.65, 3.45
-box("Vanity", G, M["walnut"], (0.5, VY1 - VY0, 0.42), (W - 0.25, (VY0 + VY1) / 2, 0.38), bevel=0.004)
-box("VanityTop", G, M["marble_white"], (0.52, VY1 - VY0 + 0.02, 0.03), (W - 0.26, (VY0 + VY1) / 2, 0.8), tile=1.2)
-for i, y in enumerate((VY0 + 0.45, VY1 - 0.45)):
-    lathe(f"Basin{i}", M["porcelain"], [(0.12, 0.0), (0.2, 0.04), (0.21, 0.14), (0.19, 0.14), (0.1, 0.05)],
-          Matrix.Translation((W - 0.27, y, 0.83)), seg=32)
-    cylinder(f"BasinTap{i}", G, M["steel_black"], 0.01, 0.18,
-             Matrix.Translation((W, y, 1.05)) @ Matrix.Rotation(math.radians(-90), 4, "Y"), segments=10)
-box("VanityMirror", G, M["mirror"], (0.02, VY1 - VY0 - 0.1, 0.85), (W - 0.03, (VY0 + VY1) / 2, 1.2))
-box("VanityMirrorGlow", G, M["emit_strip"], (0.01, VY1 - VY0 - 0.14, 0.01), (W - 0.05, (VY0 + VY1) / 2, 2.05))
-place("potted_plant_04", "BathPlant", [at(W - 0.27, (VY0 + VY1) / 2, 0.83, 0, 1.0)])
-# the WC, wall-hung on the west wall
-WC_Y = 2.4
-box("WcPlate", G, M["porcelain"], (0.02, 0.24, 0.16), (BW + 0.01, WC_Y, 1.0))
-lsoft("Wc", M["porcelain"], local((BW + 0.29, WC_Y, 0.0), 0), (0.38, 0.56, 0.26), (0, 0, 0.16), 0.12, 0, segments=5)
-# the shower in the north-east corner: a stone tray, a glass screen, a rain head
-SH_X0, SH_Y0, SH_Y1 = 14.75, 3.85, SPLIT - INT / 2
-box("ShowerTray", G, M["terrazzo"], (W - SH_X0, SH_Y1 - SH_Y0, 0.02), ((SH_X0 + W) / 2, (SH_Y0 + SH_Y1) / 2, 0.004))
-box("ShowerGlass", G, M["glass"], (0.01, SH_Y1 - SH_Y0, 2.0), (SH_X0, (SH_Y0 + SH_Y1) / 2, 0.02))
-box("ShowerGlassEdge", G, M["steel_black"], (0.03, 0.03, 2.0), (SH_X0, SH_Y0, 0.02))
-cylinder("ShowerRod", G, M["steel_black"], 0.01, H - 2.2, Matrix.Translation((15.4, 4.45, 2.2)), segments=8)
-cylinder("ShowerHead", G, M["steel_black"], 0.16, 0.015, Matrix.Translation((15.4, 4.45, 2.19)), segments=32)
-# a walnut towel ladder in the corner past the tub, a towel over it
-for x in (15.7, 15.95):
-    box(f"Ladder{x}", G, M["walnut"], (0.03, 0.03, 1.6), (x, 0.12, 0.0))
-for k, z in enumerate((0.5, 0.9, 1.3)):
-    box(f"LadderRung{k}", G, M["walnut"], (0.28, 0.025, 0.025), (15.825, 0.12, z))
-soft("Towel", M["linen"], (0.3, 0.06, 0.55), (15.825, 0.17, 0.82), 0.02)
+# ================================================================== study
+# Off the foyer, the old closed front room: walnut shelves along the west
+# wall, a desk under the window, a reading chair by the shelves with a lamp,
+# a low cabinet under a work on the north wall.
+print("[home] study")
+STUDY_ART_X = 2.2
+SY0, SY1 = 1.75, SN - 0.05
+box("StudyShelfBack", G, M["walnut_dark"], (0.04, SY1 - SY0, H - 0.4), (0.02, (SY0 + SY1) / 2, 0.0))
+for side, dy in ((SY0, 0.0175), (SY1, -0.0175), ((SY0 + SY1) / 2, 0.0)):
+    box(f"StudyShelfSide{side:.1f}", G, M["walnut_dark"], (0.36, 0.035, H - 0.4), (0.18, side + dy, 0.0))
+box("StudyShelfBase", G, M["walnut_dark"], (0.38, SY1 - SY0, 0.55), (0.19, (SY0 + SY1) / 2, 0.0))
+for z in (1.0, 1.5, 2.0):
+    box(f"StudyShelf{z}", G, M["walnut_dark"], (0.36, SY1 - SY0, 0.03), (0.18, (SY0 + SY1) / 2, z))
+SMID = (SY0 + SY1) / 2
+place("book_encyclopedia_set_01", "StudyBooks", [at(0.2, SY0 + 0.15, 1.03, 0, 1.0), at(0.2, SMID + 0.12, 1.03, 0, 1.0),
+                                                 at(0.2, SY0 + 0.35, 1.53, 0, 1.0), at(0.2, SMID + 0.45, 1.53, 0, 1.0),
+                                                 at(0.2, SY0 + 0.1, 2.03, 0, 1.0), at(0.2, SMID + 0.2, 2.03, 0, 1.0)])
+place("ceramic_vase_03", "StudyShelfVase", [at(0.18, SMID - 0.25, 1.53, 0, 0.9)])
+place("wooden_bowl_01", "StudyShelfBowl", [at(0.18, SY1 - 0.3, 1.03, 0, 0.7)])
+place("ceramic_vase_04", "StudyShelfJug", [at(0.18, SY1 - 0.35, 2.03, 0, 0.9)])
+# the desk under the window: a walnut top on two steel legs, a chair, a lamp
+DX = (STUDY_WIN[0] + STUDY_WIN[1]) / 2
+box("Desk", G, M["walnut"], (1.5, 0.7, 0.04), (DX, 0.6, 0.72), tile=1.0, bevel=0.003)
+for x in (DX - 0.7, DX + 0.7):
+    box(f"DeskLeg{x:.1f}", G, M["steel_black"], (0.03, 0.62, 0.72), (x, 0.6, 0.0))
+place("dining_chair_02", "StudyChair", [at(DX, 1.28, 0.0, -90)])
+cylinder("DeskLampFoot", G, M["brass"], 0.07, 0.015, Matrix.Translation((DX + 0.5, 0.45, 0.76)), segments=20)
+cylinder("DeskLampStem", G, M["brass"], 0.008, 0.36, Matrix.Translation((DX + 0.5, 0.45, 0.76)), segments=8)
+cylinder("DeskLampShade", G, M["lamp_shade"], 0.1, 0.14, Matrix.Translation((DX + 0.5, 0.45, 1.08)), segments=24, radius2=0.08)
+place("book_encyclopedia_set_01", "DeskBooks", [at(DX - 0.45, 0.45, 0.76, -90, 0.5)])
+curtain("CurtainStudyW", M["linen_sand"], 0.85, STUDY_WIN[0], 0.2)
+curtain("CurtainStudyE", M["linen_sand"], STUDY_WIN[1], 4.35, 0.2)
+# the reading chair by the shelves, a floor lamp beside it; a rug; a plant
+place("GreenChair_01", "StudyArmchair", [at(0.95, 1.05, 0.0, 40, 1.0)])
+cylinder("StudyLampStem", G, M["brass"], 0.012, 1.55, Matrix.Translation((0.4, 0.45, 0.0)), segments=10)
+cylinder("StudyLampBase", G, M["brass"], 0.16, 0.02, Matrix.Translation((0.4, 0.45, 0.0)), segments=24)
+cylinder("StudyLampShade", G, M["lamp_shade"], 0.2, 0.28, Matrix.Translation((0.4, 0.45, 1.45)), segments=28, radius2=0.17)
+box("StudyRug", G, M["rug"], (2.8, 2.4, 0.012), (2.7, 2.5, 0.0), tile=1.0)
+place("potted_plant_01", "StudyPlant", [at(4.65, 0.55, 0.0, 20, 1.0)])
+# the low cabinet under the work on the north wall
+place("modern_wooden_cabinet", "StudyCabinet", [at(STUDY_ART_X, SN - 0.27, 0.0, -90, 1.0)])
+place("ceramic_vase_01", "StudyCabinetVase", [at(STUDY_ART_X - 0.55, SN - 0.27, 0.68, 0, 0.9)])
+place("wooden_bowl_01", "StudyCabinetBowl", [at(STUDY_ART_X + 0.5, SN - 0.27, 0.68, 0, 0.8)])
+
+# =========================================================== sitting room
+# Off the kitchen, where the bathroom was and past it to the east, laid
+# out about the room's middle: a long sofa against the east wall under a wide
+# work, a round table before it, a pair of armchairs facing each other across
+# it, a marble bust on a plinth and a tall plant in the corners either side of
+# the sofa, a reading lamp; a walnut drinks cabinet on the west wall;
+# curtains at the window.
+print("[home] sitting room")
+SIT_Y = SN / 2
+SOFA2 = Vector((W2 - 0.52, SIT_Y, 0.012))
+box("SitRug", G, M["rug"], (3.8, 3.4, 0.012), (16.95, SIT_Y, 0.0), tile=1.0)
+sofa("SitSofa", SOFA2, 180, 2.8, M["linen"])
+for i, y in enumerate((SIT_Y - 0.75, SIT_Y + 0.75)):
+    lsoft(f"SitCushion{i}", M["velvet_brown"] if i else M["velvet_olive"], local((SOFA2.x + 0.2, y, 0.012), 180),
+          (0.48, 0.15, 0.46), (0, 0, 0.55), 0.07, 180, tilt=-14)
+place("coffee_table_round_01", "SitTable", [at(17.15, SIT_Y, 0.012, 0, 0.82)])
+place("ceramic_vase_04", "SitTableVase", [at(17.3, SIT_Y - 0.1, 0.42, 0, 0.7)])
+place("modern_arm_chair_01", "SitArmchair", [at(17.05, SIT_Y - 1.45, 0.012, 90), at(17.05, SIT_Y + 1.45, 0.012, -90)])
+# the corners either side of the sofa: the bust on its plinth, turned to the
+# room, and a tall plant; a reading lamp by the north armchair
+box("BustPlinth", G, M["travertine"], (0.38, 0.38, 1.05), (W2 - 0.42, 0.45, 0.0), tile=1.0, bevel=0.004)
+place("marble_bust_01", "SitBust", [at(W2 - 0.42, 0.45, 1.05, 155, 1.0)])
+place("potted_plant_02", "SitPlant", [at(W2 - 0.45, SN - 0.45, 0.0, 30, 1.1)])
+cylinder("SitLampStem", G, M["brass"], 0.012, 1.55, Matrix.Translation((17.85, SN - 0.32, 0.0)), segments=10)
+cylinder("SitLampBase", G, M["brass"], 0.16, 0.02, Matrix.Translation((17.85, SN - 0.32, 0.0)), segments=24)
+cylinder("SitLampShade", G, M["lamp_shade"], 0.2, 0.28, Matrix.Translation((17.85, SN - 0.32, 1.45)), segments=28, radius2=0.17)
+# the drinks cabinet on the west wall, bottles and a brass vase on it
+SWW = SIT[0] + INT / 2
+place("modern_wooden_cabinet", "SitCabinet", [at(SWW + 0.27, SIT_Y, 0.0, 0, 1.0)])
+place("wine_bottles_01", "SitBottles", [at(SWW + 0.27, SIT_Y + 0.4, 0.68, 0, 1.0)])
+place("brass_vase_01", "SitCabinetVase", [at(SWW + 0.27, SIT_Y - 0.5, 0.68, 0, 0.55)])
+curtain("CurtainSitW", M["sheer"], 14.0, SIT_WIN[0], 0.2)
+curtain("CurtainSitE", M["sheer"], SIT_WIN[1], 18.4, 0.2)
 
 # ================================================================== works
 # Each frame shows a work from the Zigguratss catalogue, chosen for its
@@ -715,9 +759,10 @@ SLOTS = [
     ("living", "Living room", (CH_X, 8.5), 0, 1.78, 1.6, 1.05, "black"),
     ("sideboard", "Living room", (SIDEBOARD_X, SW), 90, 1.48, 1.5, 0.95, "walnut"),
     ("dining", "Dining room", (9.1, SW), 90, 1.58, 1.2, 0.9, "black"),
-    ("kitchen", "Kitchen", (13.6, SW), 90, 1.6, 0.85, 1.1, "black"),
     ("bedroom", "Bedroom", (BE, BED_Y), 180, 1.92, 1.5, 0.82, "walnut"),
-    ("bath", "Bathroom", (BW, WC_Y), 0, 1.65, 0.62, 0.82, "black"),
+    # (the two rooms added later choose last, so the others keep their works)
+    ("study", "Study", (STUDY_ART_X, SN), -90, 1.66, 1.3, 0.95, "black"),
+    ("sitting", "Sitting room", (W2, SIT_Y), 180, 1.85, 2.0, 1.25, "walnut"),
 ]
 used = set()
 
@@ -791,8 +836,13 @@ STEPS = [
     # the foyer: the house opens ahead onto the garden; then the foyer's work
     (0.00, ((6.8, 0.75, EYE), (6.8, D, 1.4)), []),
     (0.07, ((7.6, 1.6, EYE), (FW, 2.6, 1.5)), ["entrance"]),
+    # through the door on the left into the study, its shelves and desk, then
+    # its work over the cabinet; back out to the foyer
+    (0.05, ((5.0, 4.17, EYE), (1.2, 1.6, 1.3)), []),
+    (0.06, ((4.1, 1.75, EYE), (STUDY_ART_X, SN, 1.55)), ["study"]),
+    (0.05, ((4.7, 4.17, EYE), (8.0, 4.4, 1.45)), []),
     # into the living room: the fire and its work, then the room from the glass
-    (0.07, ((6.8, 4.5, EYE), (2.5, 9.5, 1.35)), []),
+    (0.05, ((6.8, 4.5, EYE), (2.5, 9.5, 1.35)), []),
     (0.07, ((6.7, 7.4, EYE), (CH_X, 8.5, 1.5)), ["living"]),
     # (round the end of the sofa, along the glass)
     (0.04, ((5.6, 11.0, EYE), (2.0, 8.0, 1.35)), []),
@@ -800,18 +850,22 @@ STEPS = [
     # along the glass to the dining room, its work behind the table (seen past
     # the pendants, from the kitchen's side)
     (0.08, ((10.2, 10.6, EYE), (9.1, SPLIT, 1.35)), ["dining"]),
-    # the kitchen from the dining room, then its work from the window side
+    # the kitchen from the dining room
     (0.07, ((10.3, 9.7, EYE), (W, 8.6, 1.25)), []),
-    (0.07, ((11.9, 10.5, EYE), (13.6, SPLIT, 1.4)), ["kitchen"]),
-    # through the door to the bedroom
+    # through the door to the bedroom (the nearer of the two in the kitchen's
+    # south wall), then its work
     (0.07, ((10.62, 6.3, EYE), (10.62, 2.5, 1.4)), []),
     (0.06, ((10.62, 4.3, EYE), (BE, 1.9, 1.35)), []),
     # (south of where the open bedroom door's edge stands, on the way out)
     (0.06, ((9.45, 3.75, EYE), (BE, BED_Y, 1.45)), ["bedroom"]),
-    # into the bathroom
-    # (through the doorway, looking in toward the vanity and the tub)
-    (0.07, ((13.75, 4.25, EYE), (15.8, 2.4, 1.25)), []),
-    (0.07, ((14.25, 4.35, EYE), (14.4, 0.0, 1.35)), ["bath"]),
+    # turning back to its door, out into the kitchen and along its south wall
+    # to the sitting room's door; in, the room opening out toward the window,
+    # then its work straight on, the room laid out either side of it
+    (0.05, ((10.62, 4.4, EYE), (10.8, 7.5, 1.45)), []),
+    (0.05, ((11.2, 6.3, EYE), (15.5, 5.6, 1.4)), []),
+    (0.06, ((14.82, 6.35, EYE), (15.4, 1.5, 1.3)), []),
+    (0.05, ((14.85, 4.45, EYE), (17.6, 0.6, 1.25)), []),
+    (0.06, ((14.5, SIT_Y, EYE), (W2, SIT_Y, 1.7)), ["sitting"]),
 ]
 times = []
 for step, *_ in STEPS:
@@ -826,7 +880,8 @@ def P(t):
 keys = [{"p": P(t), "pos": view[0], "target": view[1]} for t, (_, view, _w) in zip(times, STEPS)]
 WORK_KEY = {slot: i for i, (_, _, works) in enumerate(STEPS) for slot in works}
 assert set(WORK_KEY) == {s[0] for s in SLOTS}
-rooms = [("Entrance", 0), ("Living room", 3), ("Dining room", 6), ("Kitchen", 7), ("Bedroom", 11), ("Bathroom", 13)]
+rooms = [("Entrance", 0), ("Study", 2), ("Living room", 5), ("Dining room", 9), ("Kitchen", 10), ("Bedroom", 11),
+         ("Sitting room", 17)]
 WRITE_WEB = "--web" in sys.argv
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(WEB_DATA, exist_ok=True)
@@ -845,14 +900,17 @@ path_data = {
                   **{k: pr["work"][k] for k in ("title", "artist", "medium", "size", "image", "aspect", "page")}}
                  for pr in products],
 }
-# The doors: each swings open as the walk comes to it and, the bedroom's,
-# shut again behind it once the walk has gone on into the bathroom (keys:
-# 9 at the bedroom door, 10 through it, 12 at the bathroom door, 13 inside)
+# The doors: each swings open as the walk comes to it and, the study's and the
+# bedroom's, shut again once the walk has gone on (keys: 2 in the study's
+# doorway, 4-5 back out; 11 at the bedroom's door, 15-16 back out in the
+# kitchen; 16 at the sitting room's)
 path_data["doors"] = [
+    {"id": "study", "hinge": to_three((FOYER[0], STUDY_DOOR[1] - 0.01, 0.0)), "openDeg": -92,
+     "open": [P(times[1]), P(times[2])], "close": [P(times[5]), P(times[6])]},
     {"id": "bed", "hinge": to_three((BED_DOOR[1] - 0.01, SPLIT, 0.0)), "openDeg": 92,
-     "open": [P(times[8]), P(times[9])], "close": [P(times[12]), P(times[13])]},
-    {"id": "bath", "hinge": to_three((BATH[0], BATH_DOOR[1] - 0.01, 0.0)), "openDeg": 92,
-     "open": [P(times[11]), P(times[12])], "close": None},
+     "open": [P(times[10]), P(times[11])], "close": [P(times[15]), P(times[16])]},
+    {"id": "sit", "hinge": to_three((SIT_DOOR[0] + 0.01, SPLIT, 0.0)), "openDeg": -92,
+     "open": [P(times[15]), P(times[16])], "close": None},
 ]
 with open(os.path.join(WEB_DATA if WRITE_WEB else OUT, "path.json"), "w") as f:
     json.dump(path_data, f, indent=1)
