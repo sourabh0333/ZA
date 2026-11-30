@@ -64,8 +64,8 @@ function ArIcon() {
 
 const BUTTONS = [
   { id: "home", label: "View in a home", short: "In a home", tiny: "Home", note: "Walk a home hung with the collection", icon: <HomeIcon /> },
-  { id: "wall", label: "Design your wall", short: "Your wall", tiny: "Wall", note: "Your colour, your frame, true size", icon: <WallIcon /> },
   { id: "ar", label: "View in your room", short: "In your room", tiny: "AR", note: "On your own wall, through your phone's camera", icon: <ArIcon /> },
+  { id: "wall", label: "Design your wall", short: "Your wall", tiny: "Wall", note: "Your colour, your frame, true size", icon: <WallIcon /> },
 ];
 
 /** An artist's initials, for the badge beside their name. */
@@ -257,7 +257,7 @@ export default function ArtworkDetail({ id }) {
             </dl>
 
             <p className={styles.detailText}>
-              An original work from the Zigguratss collection. See how it lives in a home, try it on a wall in your own colour and frame, or hang it on your own wall through your phone.
+              An original work from the Zigguratss collection. See how it lives in a home, hang it on your own wall through your phone, or try it on a wall in your own colour and frame.
             </p>
 
             <div className={styles.expBlock}>

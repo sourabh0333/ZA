@@ -294,7 +294,8 @@ nothing to download. The choices live in the page's address
 
 "View in your room" (`src/components/showroom/ArView.jsx`, `?view=ar`) puts
 the work on the visitor's own wall through their phone's camera, at its true
-size in a walnut frame with a slim mount, with no app: Google's
+size in a slim walnut frame (no mount, as a canvas is hung: 2.5 cm larger each
+side), with no app: Google's
 `<model-viewer>` hands the model to the phone's own viewer (Scene Viewer or
 WebXR on Android, Quick Look on an iPhone, which it converts the model for),
 placing it on a wall (`ar-placement="wall"`). On a computer the model turns

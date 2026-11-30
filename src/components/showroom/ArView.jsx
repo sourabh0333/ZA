@@ -16,6 +16,9 @@ import styles from "./showroom.module.css";
 // when this view first opens.
 const MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js";
 let loading = null;
+// the models' slim frame, each side (cm; scene/tools/ar-models.mjs): the work
+// is hung as a canvas is, with no mount, so framed it is only this much larger
+const FRAME_CM = 2.5;
 
 /** Loads model-viewer once (the custom element defines itself). */
 function loadModelViewer() {
@@ -112,7 +115,7 @@ export default function ArView({ work }) {
         </model-viewer>
         {status === "loading" && <p className={styles.arLoading}>Preparing the 3D view&hellip;</p>}
         <p className={styles.arSize}>
-          {work.width} &times; {work.height} cm &middot; walnut frame
+          {work.width} &times; {work.height} cm &middot; framed {work.width + 2 * FRAME_CM} &times; {work.height + 2 * FRAME_CM} cm
         </p>
       </div>
 
@@ -120,8 +123,8 @@ export default function ArView({ work }) {
         <p className={styles.arEyebrow}>Augmented reality</p>
         <h2 className={styles.arTitle}>See it on your own wall</h2>
         <p className={styles.arText}>
-          Through your phone&rsquo;s camera, the work hangs on your wall at its true size, {work.width} &times; {work.height} cm, framed. No app to
-          install.
+          Through your phone&rsquo;s camera, the work hangs on your wall at its true size, {work.width} &times; {work.height} cm, in a slim walnut
+          frame. No app to install.
         </p>
 
         {status === "ar" && (
