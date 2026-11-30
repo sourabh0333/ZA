@@ -230,8 +230,12 @@ to the roof, its height following each leg. A figure the camera passes through
 
 ## The showroom (the products page)
 
-The products page (`src/app/products`) has a hero of its own: a walk through a
-home, built by the same scripts as the gallery, set to it with
+The products page (`src/app/products`) lists the catalogue's works; each opens
+its own page (`products/[id]`), with three ways to see it. Each opens in a
+pop-up over the work's page, with the views as tabs along its top: "View in a
+home" is a tour of a home a stop at a time (`ShowroomTour.jsx`: its buttons,
+the wheel, a swipe or the arrow keys), built by the same scripts as the
+gallery and set to it with
 `ZA_SCENE=showroom` (`lib/paths.py`: its files go to `scene/out/showroom/`,
 `public/showroom/` and `src/components/showroom/data/`).
 
@@ -248,11 +252,14 @@ door opens into a foyer (a console under a work, a round brass mirror), which
 opens onto the public rooms, one light space along the garden behind
 floor-to-ceiling glass: a living room round a travertine chimney breast with
 a linear fire and walnut shelves, a dining room with a table for six, and a
-kitchen with tall units, marble counters and a fluted walnut island. A door
-leads to the private side: a bedroom (a fluted walnut wardrobe, curtains at
-the window) and its bathroom (a tub under the window before an onyx wall, a
-double vanity, a walk-in shower). Furniture keeps the usual clearances; the
-plan is drawn at the top of the script. Repeated furniture shares one mesh, so
+kitchen with tall units, marble counters and a fluted walnut island. Beside
+the foyer is a study (walnut shelves, a desk under the window, a reading
+chair). Two doors lead off the kitchen's side: the nearer to the bedroom (a
+fluted walnut wardrobe, curtains at the window), which the walk visits
+first, and the further to a sitting room reaching past the kitchen (a sofa
+under a wide work, a pair of armchairs, a drinks cabinet, a marble bust),
+where it ends. Furniture keeps the usual clearances; the plan is
+drawn at the top of the script. Repeated furniture shares one mesh, so
 the model carries each piece once.
 
 It is not baked: the website lights it live (`src/components/showroom/Scene.jsx`:
@@ -263,17 +270,48 @@ a meadow under mountains, which the build writes to `public/showroom/sky.webp`
 and the site uses as the background and, blurred, for the reflections.
 
 Each frame shows a work from the Zigguratss catalogue (`catalogue.json`,
-below), chosen for its proportions and built into the model, not rotated. Its
-eye icon on the website opens a card with the work's details, and the list
-under the hero walks back to any of them (`path.json` `products`).
+below), chosen for its proportions and built into the model, not rotated. People are at home in it: the gallery's own figures (`public/gallery/people`,
+see Visitors above), placed in `src/components/showroom/residents.js` (one
+at the shelves in the study, one at the dining table, two by the kitchen
+island, a couple by the sitting room's window, one strolling on the
+terrace) and fetched once the walk is showing, so they never hold it up. Its
+eye icon on the website opens a card with the work's details (`path.json`
+`products`).
 
-Under the showroom, "Design your wall" (`src/components/showroom/WallStudio.jsx`)
-lets a visitor paint one wall, hang any catalogue work on it at its real size
+While the walk prepares, the pop-up shows its first view as a still
+(`src/components/showroom/poster.webp`, captured from the running site with
+`ZA_SCENE=showroom node scene/tools/poster.mjs`: capture it again after a
+change to the entrance); on a computer the walk starts downloading once the
+artwork's page has settled, and as the pointer comes to "View in a home".
+
+"Design your wall" (`src/components/showroom/WallStudio.jsx`) opens with the
+page's work on the wall, and lets a visitor paint it, hang any catalogue work at its real size
 and choose its frame and mount. Its preview (`WallScene.jsx`) borrows the
 living room's sideboard, books, vase, lamp, plant and floor from the
 showroom's model and builds the wall, frames and lighting live, so it adds
 nothing to download. The choices live in the page's address
 (`?wall=sage&art=z1672&frame=walnut&mount=slim`), so a design can be shared.
+
+"View in your room" (`src/components/showroom/ArView.jsx`, `?view=ar`) puts
+the work on the visitor's own wall through their phone's camera, at its true
+size in a walnut frame with a slim mount, with no app: Google's
+`<model-viewer>` hands the model to the phone's own viewer (Scene Viewer or
+WebXR on Android, Quick Look on an iPhone, which it converts the model for),
+placing it on a wall (`ar-placement="wall"`). On a computer the model turns
+in 3D, beside a QR code that opens the same view on a phone. model-viewer is
+loaded from Google's hosted libraries only when the view opens (its npm
+package pins an older three.js than the site's). The models are made from the
+catalogue, one per work:
+
+```bash
+node scene/tools/ar-models.mjs [id ...]   # writes public/ar/<id>.glb
+```
+
+(run it again after the catalogue changes). Each is a plain glTF of the
+framed work facing +Z, its back at z = 0 for the wall, with its image as a
+1024 px JPEG (about 165 KB). The phone's viewer fetches the model from the
+site's own address, so AR needs the site served where the phone can reach
+it (the deployed site; a phone cannot open `localhost`).
 
 ## The hang
 

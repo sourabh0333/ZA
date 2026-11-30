@@ -2,8 +2,10 @@
 // poster and the 3D view it hands over to match exactly (a Blender render never
 // quite did: different renderer, grading and lens shift).
 // Run with the site up (npm run dev or npm start): node scene/tools/poster.mjs [url]
+// With ZA_SCENE=showroom, the still the products page's pop-up shows while its
+// walk through a home prepares (the first view of the tour, without the pop-up's bar).
 //
-// 2400 x 1200 (2:1) at one canvas pixel per CSS pixel. The view's height is
+// 2400 x 1200 (2:1) at one canvas pixel per CSS pixel (the showroom's 1440 x 800). The view's height is
 // fixed by the camera, so with object-fit: cover the poster lines up with the
 // 3D view on any screen from 2:1 down to 4:3.
 import path from "node:path";
@@ -14,10 +16,13 @@ import { tmpdir } from "node:os";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-// (imported by GalleryHero.jsx, so its URL changes with its content)
-const out = path.join(root, "src", "components", "gallery", "poster.webp");
-const url = process.argv[2] || "http://localhost:3001/";
-const [W, H] = [2400, 1200];
+const SHOWROOM = process.env.ZA_SCENE === "showroom";
+// (imported by GalleryHero.jsx / ShowroomTour.jsx, so its URL changes with its content)
+const out = path.join(root, "src", "components", SHOWROOM ? "showroom" : "gallery", "poster.webp");
+const url = process.argv[2] || (SHOWROOM ? "http://localhost:3001/products/z1669?view=home" : "http://localhost:3001/");
+// (the showroom's view is the pop-up's, at its widest (1440 px) and a laptop's
+// proportions: 24 px round it, its 60 px bar on top)
+const [W, H] = SHOWROOM ? [1440 + 48, 800 + 48 + 61] : [2400, 1200];
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 const profile = mkdtempSync(path.join(tmpdir(), "poster-"));
@@ -46,7 +51,8 @@ try {
   // wait for the 3D view to replace the old poster (by then everything in view
   // is prepared), then capture it as the gallery opens: the reception's visitors
   // walk, so a few seconds later the frame would no longer be the first one
-  const shown = () => evaluate(`document.querySelector('[data-hidden="true"] img') !== null`);
+  const shown = () =>
+    evaluate(SHOWROOM ? `document.querySelector('[class*="posterWrap"][data-hidden="true"]') !== null` : `document.querySelector('[data-hidden="true"] img') !== null`);
   for (let i = 0; i < 240 && !(await shown()); i++) await sleep(250);
   // (never save an error page or the old poster as the new one)
   if (!(await shown())) throw new Error(`the 3D view never appeared at ${url}: is the site running?`);
@@ -55,13 +61,17 @@ try {
   // development, Next's badge)
   await evaluate(`(() => {
     const s = document.createElement('style');
-    s.textContent = 'header, [class*="overlay"], [class*="vignette"], [class*="loader"], [class*="posterWrap"], [class*="intro"], nextjs-portal { display: none !important; }';
+    s.textContent = 'header, [class*="overlay"], [class*="vignette"], [class*="loader"], [class*="posterWrap"], [class*="intro"], [class*="welcome"], nextjs-portal { display: none !important; }';
     document.head.append(s);
   })()`);
   await sleep(500);
-  const shot = await send("Page.captureScreenshot", { format: "png" });
+  // (the showroom's: just the walk inside the pop-up)
+  const clip = SHOWROOM
+    ? await evaluate(`(() => { const r = document.querySelector('[role="dialog"] [class*="__tour"]').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 }; })()`)
+    : undefined;
+  const shot = await send("Page.captureScreenshot", { format: "png", ...(clip ? { clip } : {}) });
   const info = await sharp(Buffer.from(shot.data, "base64")).webp({ quality: 82 }).toFile(out);
-  console.log(`wrote ${path.relative(root, out)} (${W}x${H}, ${Math.round(info.size / 1024)} KB)`);
+  console.log(`wrote ${path.relative(root, out)} (${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB)`);
 } finally {
   ws.close();
   chrome.kill();

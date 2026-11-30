@@ -191,13 +191,1114 @@
   }
 }
 
-/* ---------------------------------------------------- below the hero */
-.section {
+/* ------------------------------------------- the collection, a work's page */
+.collection,
+.detail,
+.more {
   position: relative;
   z-index: 1;
-  padding: calc(var(--header-h) + 10vh) calc(var(--frame-x) + 14px) 12vh;
+  padding: calc(var(--header-h) + 8vh) calc(var(--frame-x) + 14px) 10vh;
   background: var(--ink);
+}
+
+.collectionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 48px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgb(244 239 231 / 0.14);
+}
+
+.count {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: rgb(244 239 231 / 0.55);
+}
+
+.collection .grid {
+  margin-top: 36px;
+}
+
+.detail {
+  padding-top: calc(var(--header-h) + 28px);
+  padding-bottom: 9vh;
+}
+
+.crumbs {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgb(244 239 231 / 0.55);
+}
+
+.crumbs a {
+  color: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.crumbs [aria-current] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
+  gap: clamp(32px, 4vw, 72px);
+  align-items: stretch;
+  max-width: 1360px;
+  margin-top: 22px;
+}
+
+/* the stage: a warm-lit wall the work hangs on; it takes the height of the
+   details beside it, so the two columns share their top and bottom edges */
+.stage {
+  position: relative;
+  min-height: 520px;
+  padding: clamp(28px, 3.5vw, 52px) clamp(56px, 5vw, 80px) clamp(60px, 5.5vw, 84px) clamp(28px, 3.5vw, 52px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgb(255 226 186 / 0.13), transparent 72%),
+    linear-gradient(180deg, #1b1713, #12100d);
+  border: 1px solid rgb(244 239 231 / 0.08);
+  border-radius: 4px;
+}
+
+/* (the foot of the wall falls into shadow) */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.32), transparent);
+  pointer-events: none;
+}
+
+.stageWall {
+  position: absolute;
+  inset: clamp(28px, 3.5vw, 52px) clamp(56px, 5vw, 80px) clamp(60px, 5.5vw, 84px) clamp(28px, 3.5vw, 52px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* the work, fitted whole into the wall (its own proportions, never cropped) */
+.artFit {
+  position: relative;
+  aspect-ratio: var(--aspect);
+  width: min(100cqw, calc(100cqh * var(--aspect)));
+}
+
+.artCanvas {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    0 34px 60px rgb(0 0 0 / 0.55),
+    0 10px 20px rgb(0 0 0 / 0.35);
+}
+
+.artCanvas img {
+  object-fit: cover;
+}
+
+/* the work's measurements, drawn as on a plan: a line with end ticks */
+.dimW,
+.dimH {
+  position: absolute;
+  background: rgb(196 178 152 / 0.5);
+}
+
+.dimW {
+  left: 0;
+  right: 0;
+  top: calc(100% + 20px);
+  height: 1px;
+}
+
+.dimH {
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 20px);
+  width: 1px;
+}
+
+.dimW::before,
+.dimW::after,
+.dimH::before,
+.dimH::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+}
+
+.dimW::before,
+.dimW::after {
+  top: -4px;
+  width: 1px;
+  height: 9px;
+}
+
+.dimW::after {
+  right: 0;
+}
+
+.dimH::before,
+.dimH::after {
+  left: -4px;
+  width: 9px;
+  height: 1px;
+}
+
+.dimH::after {
+  bottom: 0;
+}
+
+.dimW span,
+.dimH span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--sand);
+  background: #15120f;
+  transform: translate(-50%, -50%);
+}
+
+.dimH span {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+/* the details: one width, every block edge to edge, the ways to see the work
+   at the foot (level with the foot of the wall) */
+.detailInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.infoHead {
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgb(244 239 231 / 0.14);
+}
+
+.artistRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: linear-gradient(135deg, #e6cb96, #a8834a);
+  border-radius: 50%;
+}
+
+.artistName {
+  display: block;
+  font-size: 15px;
+}
+
+.artistRole {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(244 239 231 / 0.5);
+}
+
+.detailTitle {
+  margin-top: 20px;
+  font-size: clamp(34px, 3.4vw, 54px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* the details as a table: labels in one column, values in the next */
+.specs {
+  display: grid;
+}
+
+.specs > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px solid rgb(244 239 231 / 0.1);
+}
+
+.specs dt {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.specs dd {
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.cap {
+  text-transform: capitalize;
+}
+
+.detailText {
+  margin-top: 22px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgb(244 239 231 / 0.72);
+}
+
+.expBlock {
+  margin-top: auto;
+  padding-top: 30px;
+}
+
+.expHeading {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+/* the ways to see the work: full-width rows, an icon, the words, an arrow */
+.experiences {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.exp {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 16px 13px 13px;
+  text-align: left;
+  color: var(--paper);
+  background: rgb(244 239 231 / 0.03);
+  border: 1px solid rgb(244 239 231 / 0.14);
+  border-radius: 4px;
+  transition: border-color 250ms ease, background 250ms ease;
+}
+
+.exp:hover:not(:disabled),
+.exp:focus-visible {
+  border-color: var(--sand);
+  background: rgb(196 178 152 / 0.08);
+}
+
+.exp:disabled {
+  cursor: default;
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.expIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--sand);
+  background: rgb(196 178 152 / 0.14);
+  border-radius: 50%;
+}
+
+.expIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.expText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.expTitle {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.expNote {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgb(244 239 231 / 0.55);
+}
+
+.expArrow {
+  justify-self: end;
+  font-size: 16px;
+  color: var(--sand);
+  transition: transform 250ms ease;
+}
+
+.exp:hover .expArrow,
+.exp:focus-visible .expArrow {
+  transform: translateX(3px);
+}
+
+/* (end of the work's page) */
+
+/* ------------------------------------------------------ the view pop-up */
+/* A view opens over the work's page: the page dimmed behind, the work's name
+   and the views as tabs along the pop-up's top, a close button */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  animation: modalIn 220ms ease both;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.modalBackdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(5 4 3 / 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modalPanel {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(1440px, calc(100vw - 48px));
+  height: calc(100vh - 48px);
+  height: calc(100dvh - 48px);
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid rgb(244 239 231 / 0.16);
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+}
+
+.modalBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 60px;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid rgb(244 239 231 / 0.14);
+}
+
+.modalWork {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.modalThumb {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  background: #1d1914;
+}
+
+.modalThumb img {
+  object-fit: cover;
+}
+
+.modalTitle {
+  display: grid;
+  min-width: 0;
+}
+
+.modalTitle strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.modalTitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgb(244 239 231 / 0.6);
+}
+
+.modalClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--paper);
+  border-radius: 50%;
+  transition: background 200ms ease;
+}
+
+.modalClose:hover,
+.modalClose:focus-visible {
+  background: rgb(244 239 231 / 0.1);
+}
+
+/* the view: the tour fills it; the studio scrolls inside it (nothing of the
+   site's header to keep clear of in here) */
+.modalBody {
+  --header-h: 0px;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modalBody[data-view="wall"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* (the pop-up's bar says what this is: the studio starts at its preview) */
+/* --- View in your room: the work in 3D, and how to put it on a wall in AR */
+.modalBody[data-view="ar"] {
+  overflow-y: auto;
+}
+
+.ar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+  min-height: 100%;
+  padding: clamp(20px, 3vw, 40px);
+}
+
+/* the 3D view: the work on a soft warm wall */
+.arStage {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 35%, #efe9df, #d6cdbf);
+  border-radius: 6px;
+}
+
+.arViewer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+  --progress-bar-color: #b8924a;
+}
+
+.arLoading,
+.arSize {
+  position: absolute;
+  left: 50%;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(244 239 231 / 0.9);
+  background: rgb(14 12 10 / 0.6);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.arLoading {
+  top: 14px;
+}
+
+.arSize {
+  bottom: 14px;
+}
+
+.arPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  max-width: 460px;
+}
+
+.arEyebrow {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.arTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.arText {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgb(244 239 231 / 0.75);
+}
+
+.arButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 22px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 999px;
+  transition: background 200ms ease;
+}
+
+.arButton:hover,
+.arButton:focus-visible {
+  background: #fff;
+}
+
+.arButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* on a computer: the QR code to open this view on a phone */
+.arQr {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid rgb(244 239 231 / 0.14);
+  border-radius: 8px;
+}
+
+.arQrCode {
+  width: 112px;
+  height: 112px;
+  padding: 8px;
+  background: var(--paper);
+  border-radius: 4px;
+}
+
+.arQrCode svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arQrTitle {
+  font-size: 15px;
+}
+
+.arQrText {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgb(244 239 231 / 0.6);
+}
+
+.arNote {
+  font-size: 12.5px;
+  color: #e6b98a;
+}
+
+.arSteps {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.arSteps li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgb(244 239 231 / 0.8);
+}
+
+.arSteps li span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  color: var(--sand);
+  border: 1px solid rgb(196 178 152 / 0.4);
+  border-radius: 50%;
+}
+
+.arHint {
+  font-size: 11.5px;
+  color: rgb(244 239 231 / 0.45);
+}
+
+@media (max-width: 860px) {
+  .ar {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .arStage {
+    min-height: 0;
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .arPanel {
+    max-width: none;
+  }
+}
+
+.modalBody .studio {
+  padding-top: 24px;
+  border-top: 0;
+}
+
+.modalBody .studioHead {
+  display: none;
+}
+
+.modalBody .studioGrid {
+  margin-top: 0;
+}
+
+.viewTabs {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.viewTab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: rgb(244 239 231 / 0.85);
+  border: 1px solid rgb(244 239 231 / 0.22);
+  border-radius: 999px;
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.viewTab:hover:not(:disabled) {
+  border-color: rgb(244 239 231 / 0.6);
+}
+
+.viewTab[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.viewTab:disabled {
+  cursor: default;
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.viewTabNumber {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--sand);
+}
+
+.viewTab[aria-pressed="true"] .viewTabNumber {
+  color: #7a6446;
+}
+
+.viewTabShort {
+  display: none;
+}
+
+/* the tour of the home, filling the pop-up */
+.tour {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink);
+  touch-action: none;
+}
+
+/* while the walk prepares: the still dimmed and softened behind a loading
+   card, so it reads as a preview, not yet the walk */
+.tourStill {
+  transition: filter 600ms ease, transform 600ms ease;
+}
+
+.tour[data-ready="false"] .tourStill {
+  filter: blur(3px) brightness(0.55) saturate(0.85);
+  transform: scale(1.03);
+}
+
+.loader {
+  --gold-fill: linear-gradient(to right, #8a6a2f, #d8b46a 45%, #f1dca6 55%, #b8924a);
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  /* (a pool of dark behind the words, so they read on any still) */
+  background: radial-gradient(closest-side, rgb(10 9 8 / 0.6), rgb(10 9 8 / 0));
+  transition: opacity 500ms ease, visibility 0s;
+}
+
+.loader[data-done="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 500ms ease 250ms, visibility 0s linear 750ms;
+}
+
+.loaderCard {
+  display: grid;
+  justify-items: center;
+  width: min(300px, 100%);
+  text-align: center;
+  animation: loaderIn 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes loaderIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* the mark: the logo is the mask; under the gold, it shows faintly */
+.loaderMark {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  overflow: hidden;
+  background: rgb(216 180 106 / 0.24);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* the gold, rising from the foot with the progress, a glint crossing it */
+.loaderMarkFill {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, transparent 40%, rgb(255 247 224 / 0.9) 50%, transparent 60%) no-repeat,
+    var(--gold-fill);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 120% 0, 0 0;
+  clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0);
+  transition: clip-path 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: loaderGlint 2.4s ease-in-out infinite;
+}
+
+@keyframes loaderGlint {
+  0%,
+  35% {
+    background-position: 120% 0, 0 0;
+  }
+  100% {
+    background-position: -20% 0, 0 0;
+  }
+}
+
+/* the bright line along the gold's top edge (only where the mark is) */
+.loaderMarkEdge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((1 - var(--p)) * 100% - 1px);
+  height: 2px;
+  background: #fff3d0;
+  box-shadow: 0 0 10px 2px rgb(255 230 170 / 0.8);
+  transition: top 450ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 300ms ease;
+}
+
+.loader[data-done="true"] .loaderMarkEdge {
+  opacity: 0;
+}
+
+/* "Preparing your walk", between hairlines that fade in from the sides */
+.loaderTitle {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 22px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--paper);
+}
+
+.loaderTitle span {
+  margin-right: -0.14em;
+}
+
+.loaderTitle::before,
+.loaderTitle::after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(to right, rgb(216 180 106 / 0), rgb(216 180 106 / 0.7));
+}
+
+.loaderTitle::after {
+  background: linear-gradient(to left, rgb(216 180 106 / 0), rgb(216 180 106 / 0.7));
+}
+
+/* what is happening, how far, and a hairline of it */
+.loaderFoot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px 16px;
+  width: 100%;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.loaderStage {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.loaderPct {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.loaderPct small {
+  margin-left: 1px;
+  font-size: 11px;
+  color: rgb(244 239 231 / 0.6);
+}
+
+.loaderBar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(244 239 231 / 0.16);
+}
+
+.loaderBar span {
+  display: block;
+  height: 100%;
+  background: var(--gold-fill);
+  transform: scaleX(var(--p));
+  transform-origin: left center;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loaderHint {
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: rgb(244 239 231 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaderMarkFill {
+    animation: none;
+  }
+}
+
+.tourStatic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: rgb(244 239 231 / 0.7);
+}
+
+/* phones: the pop-up takes the whole screen */
+@media (max-width: 720px) {
+  .modalPanel {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .modalBar {
+    gap: 8px;
+    padding: 0 6px 0 12px;
+  }
+
+  .modalThumb,
+  .modalTitle span,
+  .viewTabNumber,
+  .viewTabLong {
+    display: none;
+  }
+
+  .viewTabShort {
+    display: inline;
+  }
+
+  .viewTab {
+    padding: 7px 10px;
+  }
+}
+
+.more {
+  padding-top: 8vh;
   border-top: 1px solid var(--line);
+}
+
+.moreTitle {
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 400;
+}
+
+.more .grid {
+  margin-top: 36px;
+}
+
+.more .itemLink {
+  display: inline-block;
+  margin-top: 48px;
+}
+
+/* shorter laptop screens: the details a little tighter, so the whole work
+   and its ways to see it fit the first screen */
+@media (min-width: 1101px) and (max-height: 860px) {
+  .detail {
+    padding-top: calc(var(--header-h) + 20px);
+  }
+
+  .detailGrid {
+    margin-top: 16px;
+  }
+
+  .infoHead {
+    padding-bottom: 18px;
+  }
+
+  .detailTitle {
+    margin-top: 14px;
+    font-size: clamp(32px, 3vw, 46px);
+  }
+
+  .specs > div {
+    padding: 9px 0;
+  }
+
+  .detailText {
+    margin-top: 16px;
+    font-size: 14.5px;
+  }
+
+  .expBlock {
+    padding-top: 20px;
+  }
+
+  .experiences {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .exp {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .expIcon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* narrower screens: the wall above, the details under it */
+@media (max-width: 1100px) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    min-height: 0;
+    height: clamp(360px, 60vh, 620px);
+  }
+
+  .expBlock {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+
+  .stage {
+    height: clamp(320px, 56vh, 480px);
+  }
+
+  .stageWall {
+    inset: 24px 44px 52px 20px;
+  }
+
+  .dimW {
+    top: calc(100% + 14px);
+  }
+
+  .dimH {
+    left: calc(100% + 14px);
+  }
+
+  .dimW span,
+  .dimH span {
+    font-size: 10px;
+  }
+
+  .specs > div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
 }
 
 .eyebrow {
@@ -254,16 +1355,8 @@
   transform: scale(1.04);
 }
 
-.itemRoom {
-  margin-top: 14px;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sand);
-}
-
 .itemTitle {
-  margin-top: 6px;
+  margin-top: 14px;
   font-size: 16px;
   line-height: 1.3;
 }
@@ -428,6 +1521,154 @@
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+.swatches[data-disabled="true"] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* a photo of the visitor's own wall, instead of the room */
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.photoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--paper);
+  border: 1px solid rgb(244 239 231 / 0.3);
+  border-radius: 999px;
+  transition: border-color 200ms ease, background 200ms ease;
+}
+
+.photoButton:hover,
+.photoButton:focus-visible {
+  border-color: var(--sand);
+  background: rgb(196 178 152 / 0.1);
+}
+
+.photoButton svg {
+  width: 18px;
+  height: 18px;
+  color: var(--sand);
+}
+
+.photoNote {
+  font-size: 11.5px;
+  color: rgb(244 239 231 / 0.5);
+}
+
+.photoThumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid rgb(244 239 231 / 0.2);
+  border-radius: 4px;
+}
+
+.photoWall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #111;
+}
+
+.photoWallImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* the work on the photo: dragged into place (only it takes the finger, so
+   the page still scrolls round it) */
+.photoArt {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow:
+    0 22px 36px rgb(0 0 0 / 0.38),
+    0 6px 12px rgb(0 0 0 / 0.28);
+}
+
+.photoArt:active {
+  cursor: grabbing;
+}
+
+.photoArt:not([data-frame="none"]) .photoMount {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+.photoMount img {
+  display: block;
+  pointer-events: none;
+}
+
+/* (at the top, clear of the size control) */
+.photoHint {
+  top: 12px;
+  bottom: auto;
+}
+
+.photoTools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  background: rgb(14 12 10 / 0.72);
+  border: 1px solid rgb(244 239 231 / 0.14);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.photoSize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(244 239 231 / 0.75);
+}
+
+.photoSize input {
+  width: 110px;
+  accent-color: #d8b46a;
+}
+
+.photoToolButton {
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .photoTools {
+    left: 10px;
+    right: 10px;
+    justify-content: space-between;
+  }
+
+  .photoSize input {
+    width: 90px;
+  }
 }
 
 .chips {

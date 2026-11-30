@@ -6,6 +6,7 @@ export class ShowroomStore extends GalleryStore {
   eyeEls = new Map();
   cardEl = null;
   open = null; // the id of the work whose card is open
+  inset = 0; // px of bar under the header (an artwork's view bar) the cards and icons keep clear of
   openListeners = new Set();
 
   setEye(id, el) {

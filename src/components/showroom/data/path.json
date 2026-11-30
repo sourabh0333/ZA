@@ -1,30 +1,34 @@
 {
  "fov": 50,
- "walk": 0.86,
+ "walk": 1.06,
  "rooms": [
   {
    "label": "Entrance",
    "p": 0.0
   },
   {
+   "label": "Study",
+   "p": 0.1132
+  },
+  {
    "label": "Living room",
-   "p": 0.2442
+   "p": 0.2642
   },
   {
    "label": "Dining room",
-   "p": 0.4535
+   "p": 0.5
   },
   {
    "label": "Kitchen",
-   "p": 0.5349
+   "p": 0.566
   },
   {
    "label": "Bedroom",
-   "p": 0.8372
+   "p": 0.6321
   },
   {
-   "label": "Bathroom",
-   "p": 1.0
+   "label": "Sitting room",
+   "p": 0.9434
   }
  ],
  "keys": [
@@ -42,7 +46,7 @@
    ]
   },
   {
-   "p": 0.0814,
+   "p": 0.066,
    "pos": [
     7.6,
     1.55,
@@ -55,7 +59,46 @@
    ]
   },
   {
-   "p": 0.1628,
+   "p": 0.1132,
+   "pos": [
+    5.0,
+    1.55,
+    -4.17
+   ],
+   "target": [
+    1.2,
+    1.3,
+    -1.6
+   ]
+  },
+  {
+   "p": 0.1698,
+   "pos": [
+    4.1,
+    1.55,
+    -1.75
+   ],
+   "target": [
+    2.2,
+    1.55,
+    -4.94
+   ]
+  },
+  {
+   "p": 0.217,
+   "pos": [
+    4.7,
+    1.55,
+    -4.17
+   ],
+   "target": [
+    8.0,
+    1.45,
+    -4.4
+   ]
+  },
+  {
+   "p": 0.2642,
    "pos": [
     6.8,
     1.55,
@@ -68,7 +111,7 @@
    ]
   },
   {
-   "p": 0.2442,
+   "p": 0.3302,
    "pos": [
     6.7,
     1.55,
@@ -81,7 +124,7 @@
    ]
   },
   {
-   "p": 0.2907,
+   "p": 0.3679,
    "pos": [
     5.6,
     1.55,
@@ -94,7 +137,7 @@
    ]
   },
   {
-   "p": 0.3605,
+   "p": 0.4245,
    "pos": [
     2.0,
     1.55,
@@ -107,7 +150,7 @@
    ]
   },
   {
-   "p": 0.4535,
+   "p": 0.5,
    "pos": [
     10.2,
     1.55,
@@ -120,7 +163,7 @@
    ]
   },
   {
-   "p": 0.5349,
+   "p": 0.566,
    "pos": [
     10.3,
     1.55,
@@ -133,20 +176,7 @@
    ]
   },
   {
-   "p": 0.6163,
-   "pos": [
-    11.9,
-    1.55,
-    -10.5
-   ],
-   "target": [
-    13.6,
-    1.4,
-    -5.0
-   ]
-  },
-  {
-   "p": 0.6977,
+   "p": 0.6321,
    "pos": [
     10.62,
     1.55,
@@ -159,7 +189,7 @@
    ]
   },
   {
-   "p": 0.7674,
+   "p": 0.6887,
    "pos": [
     10.62,
     1.55,
@@ -172,7 +202,7 @@
    ]
   },
   {
-   "p": 0.8372,
+   "p": 0.7453,
    "pos": [
     9.45,
     1.55,
@@ -185,29 +215,68 @@
    ]
   },
   {
-   "p": 0.9186,
+   "p": 0.7925,
    "pos": [
-    13.75,
+    10.62,
     1.55,
-    -4.25
+    -4.4
    ],
    "target": [
-    15.8,
+    10.8,
+    1.45,
+    -7.5
+   ]
+  },
+  {
+   "p": 0.8396,
+   "pos": [
+    11.2,
+    1.55,
+    -6.3
+   ],
+   "target": [
+    15.5,
+    1.4,
+    -5.6
+   ]
+  },
+  {
+   "p": 0.8962,
+   "pos": [
+    14.82,
+    1.55,
+    -6.35
+   ],
+   "target": [
+    15.4,
+    1.3,
+    -1.5
+   ]
+  },
+  {
+   "p": 0.9434,
+   "pos": [
+    14.85,
+    1.55,
+    -4.45
+   ],
+   "target": [
+    17.6,
     1.25,
-    -2.4
+    -0.6
    ]
   },
   {
    "p": 1.0,
    "pos": [
-    14.25,
+    14.5,
     1.55,
-    -4.35
+    -2.47
    ],
    "target": [
-    14.4,
-    1.35,
-    -0.0
+    19.0,
+    1.7,
+    -2.47
    ]
   }
  ],
@@ -225,10 +294,10 @@
     1.62,
     -2.6
    ],
-   "at": 0.0814,
+   "at": 0.066,
    "range": [
     0.0,
-    0.1628
+    0.1132
    ],
    "title": "Guardian at the window",
    "artist": "Nandini Saha Ghosh",
@@ -251,10 +320,10 @@
     1.78,
     -8.5
    ],
-   "at": 0.2442,
+   "at": 0.3302,
    "range": [
-    0.1628,
-    0.2907
+    0.2642,
+    0.3679
    ],
    "title": "Golden Time",
    "artist": "Prabhawana Shailesh",
@@ -277,10 +346,10 @@
     1.48,
     -5.06
    ],
-   "at": 0.3605,
+   "at": 0.4245,
    "range": [
-    0.2907,
-    0.4535
+    0.3679,
+    0.5
    ],
    "title": "Hornbill in the Ancient Treescape",
    "artist": "Akshay Sawant",
@@ -303,10 +372,10 @@
     1.58,
     -5.06
    ],
-   "at": 0.4535,
+   "at": 0.5,
    "range": [
-    0.3605,
-    0.5349
+    0.4245,
+    0.566
    ],
    "title": "Mushrooms in an Ancient Treescape",
    "artist": "Akshay Sawant",
@@ -315,32 +384,6 @@
    "image": "/gallery/art/z1397.webp",
    "aspect": 1.333,
    "page": "https://zigguratss.com/artwork/painting/landscape/surrealism/acrylic-/mushrooms-in-an-ancient-treescape"
-  },
-  {
-   "id": "kitchen",
-   "room": "Kitchen",
-   "pos": [
-    13.315,
-    2.01,
-    -5.14
-   ],
-   "centre": [
-    13.6,
-    1.6,
-    -5.06
-   ],
-   "at": 0.6163,
-   "range": [
-    0.5349,
-    0.6977
-   ],
-   "title": "The sacred Lotus",
-   "artist": "Sangita Agarwal",
-   "medium": "Acrylic",
-   "size": "61 \u00d7 76 cm",
-   "image": "/gallery/art/z1663.webp",
-   "aspect": 0.768,
-   "page": "https://zigguratss.com/artwork/painting/spiritualism/religious/acrylic-/the-sacred-lotus--1663"
   },
   {
    "id": "bedroom",
@@ -355,10 +398,10 @@
     1.92,
     -2.0
    ],
-   "at": 0.8372,
+   "at": 0.7453,
    "range": [
-    0.7674,
-    0.9186
+    0.6887,
+    0.7925
    ],
    "title": "Sonic Devotion",
    "artist": "Anupam Pal",
@@ -369,33 +412,76 @@
    "page": "https://zigguratss.com/artwork/painting/religious/religious/acrylic-on-canvas/sonic-devotion-1661"
   },
   {
-   "id": "bath",
-   "room": "Bathroom",
+   "id": "study",
+   "room": "Study",
    "pos": [
-    13.54,
-    1.92,
-    -2.57
+    2.71,
+    1.995,
+    -4.86
    ],
    "centre": [
-    13.46,
-    1.65,
-    -2.4
+    2.2,
+    1.66,
+    -4.94
+   ],
+   "at": 0.1698,
+   "range": [
+    0.1132,
+    0.217
+   ],
+   "title": "THE RIVER BANK",
+   "artist": "Madhushree Pawar",
+   "medium": "Watercolor",
+   "size": "76 \u00d7 56 cm",
+   "image": "/gallery/art/z1456.webp",
+   "aspect": 1.354,
+   "page": "https://zigguratss.com/artwork/painting/landscape/fine-art/watercolor-/the-river-bank--1456"
+  },
+  {
+   "id": "sitting",
+   "room": "Sitting room",
+   "pos": [
+    18.92,
+    2.335,
+    -1.61
+   ],
+   "centre": [
+    19.0,
+    1.85,
+    -2.47
    ],
    "at": 1.0,
    "range": [
-    0.9186,
+    0.9434,
     1.0
    ],
-   "title": "Serenity - River with ducks in the sunset",
-   "artist": "Nandini Saha Ghosh",
-   "medium": "Acrylic",
-   "size": "38 \u00d7 56 cm",
-   "image": "/gallery/art/z1477.webp",
-   "aspect": 0.75,
-   "page": "https://zigguratss.com/artwork/painting/landscape/fine-art/acrylic-/serenity---river-with-ducks-in-the-sunset--1477"
+   "title": "Spellbound",
+   "artist": "Anupam Pal",
+   "medium": "Acrylic on canvas",
+   "size": "152 \u00d7 91 cm",
+   "image": "/gallery/art/z1623.webp",
+   "aspect": 1.633,
+   "page": "https://zigguratss.com/artwork/painting/everyday-life/figurative/acrylic-on-canvas/spellbound-1623"
   }
  ],
  "doors": [
+  {
+   "id": "study",
+   "hinge": [
+    5.2,
+    0.0,
+    -4.59
+   ],
+   "openDeg": -92,
+   "open": [
+    0.066,
+    0.1132
+   ],
+   "close": [
+    0.2642,
+    0.3302
+   ]
+  },
   {
    "id": "bed",
    "hinge": [
@@ -405,25 +491,25 @@
    ],
    "openDeg": 92,
    "open": [
-    0.6163,
-    0.6977
+    0.566,
+    0.6321
    ],
    "close": [
-    0.9186,
-    1.0
+    0.8396,
+    0.8962
    ]
   },
   {
-   "id": "bath",
+   "id": "sit",
    "hinge": [
-    13.4,
+    14.41,
     0.0,
-    -4.64
+    -5.0
    ],
-   "openDeg": 92,
+   "openDeg": -92,
    "open": [
-    0.8372,
-    0.9186
+    0.8396,
+    0.8962
    ],
    "close": null
   }
