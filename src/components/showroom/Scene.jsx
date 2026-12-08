@@ -25,8 +25,10 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import "./grade";
 import People, { stagePeople } from "../gallery/People";
+import { frameOnScreen, labelSpot, placeLabels } from "../gallery/labels";
 import { DOORS, FOV, PRODUCTS, samplePath } from "./path";
 import { RESIDENT_URLS, RESIDENTS } from "./residents";
+import { coverUv } from "./studio";
 // (the showroom's store is provided through the gallery's context, so the shared header finds it too)
 import { useGallery as useShowroom } from "../gallery/store";
 import styles from "../gallery/gallery.module.css";
@@ -36,7 +38,8 @@ import styles from "../gallery/gallery.module.css";
 // size of the glass), a few warm lights in each room, the garden view outside
 // as the background and, blurred, as the reflections; graded like the
 // gallery (AgX and the same contrast lift in every material's shader); the
-// camera on the walk, and each work's eye icon and card kept on it. The
+// camera on the walk, and each work's wall label (as the home page's) shown
+// beside it as the walk arrives. The
 // people (residents.js) come once the walk is showing.
 export const MODEL_URL = "/showroom/model/showroom.glb";
 export const SKY_URL = "/showroom/sky.webp";
@@ -55,11 +58,6 @@ const MAX_FOV = 72; // vertical; wider and the rooms start to bend
 const WELCOME_FROM = 0.002;
 const WELCOME_TO = 0.02;
 const BRIGHT_FROM = -1; // the home is light throughout: the header keeps its tab
-const EDGE = 16; // px the card keeps from the screen's edges
-const CARD_GAP = 22; // px between an eye icon and its card
-const BOTTOM_BAR = 56; // px the Rooms bar takes at the foot of the stage
-const RANGE_MARGIN = 0.015; // of the walk, either side of a work's stretch
-const EYE_EDGE = 24; // px an eye icon keeps from the screen's edges (nearer, it hides)
 const ENV_INTENSITY = 0.45; // the garden view, blurred: soft fill and reflections
 const ART_GLOW = 0.15; // the works lit a little from within, as if under their own spots
 const SKY_TURN = MathUtils.degToRad(90); // the mountains through the garden glass
@@ -86,17 +84,32 @@ const WINDOWS = [
 // how strongly the garden's reflections light the people (the rooms' lights do the rest)
 const PEOPLE_LIGHT = 0.8;
 // The work the visitor came from, when the home does not already hang it
-// (store.featured), goes over the living room's fire in place of the model's
-// own: framed in black as that one, at its own proportions, as large as fits a
-// box on the chimney breast clear of the fire below and the ceiling above
-// (metres, frame included); the breast faces east, and its right, seen from
-// the room, is north
-const FEATURE_BOX = [1.9, 1.4];
-const FEATURE_FRAME = 0.035;
-const FEATURE_DEPTH = 0.045;
-const FEATURE_NORMAL = new Vector3(1, 0, 0);
-const FEATURE_RIGHT = new Vector3(0, 0, -1);
-const FEATURE_UP = new Vector3(0, 1, 0);
+// (store.featured), goes in its slot (path.js FEATURE_SLOT) in place of the
+// model's own, framed as that one, at its true size: smaller if the wall has
+// not the room (the slot's space, frame included). Frames as the build's.
+const FRAME_DEPTH = 0.045;
+const frameWidth = (w, h) => 0.025 + 0.01 * Math.max(w, h);
+const UP = new Vector3(0, 1, 0);
+const FRAME_COLORS = { black: "#121110", walnut: "#3a271b" };
+
+// Each work's frame corners in the scene (for its label), from where it hangs
+const v3 = (a) => new Vector3(...a);
+function cornersOf(centre, right, normal, [w, h]) {
+  return [-1, 1].flatMap((sx) =>
+    [-1, 1].map((sy) =>
+      centre
+        .clone()
+        .addScaledVector(right, (sx * w) / 2)
+        .addScaledVector(UP, (sy * h) / 2)
+        .addScaledVector(normal, FRAME_DEPTH),
+    ),
+  );
+}
+const FRAME_CORNERS = new Map(PRODUCTS.map((w) => [w.id, cornersOf(v3(w.centre), v3(w.right), v3(w.normal), w.frameSize)]));
+
+// Each work's label shows from halfway to its stop until halfway on to the next
+// (as the home page's): up while the walk arrives at the work and holds on it.
+const LABEL_SHOWS = Object.fromEntries(PRODUCTS.map((w) => [w.id, [(w.range[0] + w.at) / 2, (w.at + w.range[1]) / 2]]));
 
 /** Lights the rooms live: the room lights and a dim sky-and-floor fill, added
  * to the model so its shaders are compiled for them from the start. */
@@ -205,8 +218,8 @@ function texturesOf(root) {
 /**
  * Hangs store.featured's work in its slot in place of the model's own (and
  * takes down one hung for an earlier visit: the model is cached), or, when
- * the home already hangs it, leaves the model as it is. Puts the slot's eye
- * icon at the new frame's corner. Resolves false if cancelled meanwhile.
+ * the home already hangs it, leaves the model as it is. Moves the slot's
+ * label corners to the new frame. Resolves false if cancelled meanwhile.
  */
 async function hangFeatured(scene, featured, isCancelled) {
   const map = featured?.swap ? await new TextureLoader().loadAsync(featured.work.image) : null;
@@ -221,10 +234,11 @@ async function hangFeatured(scene, featured, isCancelled) {
     for (const o of old.hidden) o.visible = true;
     scene.userData.featured = null;
   }
-  for (const w of PRODUCTS) PRODUCT_POS.get(w.id).set(...w.pos);
+  for (const w of PRODUCTS) FRAME_CORNERS.set(w.id, cornersOf(v3(w.centre), v3(w.right), v3(w.normal), w.frameSize));
   if (!map) return true;
 
   const { slot, work } = featured;
+  const place = PRODUCTS.find((p) => p.id === slot);
   const hidden = [];
   let frameMat = null;
   scene.traverse((o) => {
@@ -236,11 +250,19 @@ async function hangFeatured(scene, featured, isCancelled) {
 
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;
-  const f = FEATURE_FRAME;
-  const a = work.aspect;
-  const w = Math.min(FEATURE_BOX[0] - 2 * f, (FEATURE_BOX[1] - 2 * f) * a);
-  const h = w / a;
-  const frame = frameMat ?? new MeshStandardMaterial({ color: "#121110", roughness: 0.5 });
+  // (the image cropped evenly to the work's listed proportions)
+  const { repeat, offset } = coverUv(work.aspect, work.width / work.height);
+  map.repeat.set(...repeat);
+  map.offset.set(...offset);
+  // its true size (studio.js), or as large as the wall has room for
+  let w = work.width / 100;
+  let h = work.height / 100;
+  const [roomW, roomH] = place.space;
+  const fit = Math.min(1, (roomW - 2 * frameWidth(w, h)) / w, (roomH - 2 * frameWidth(w, h)) / h);
+  w *= fit;
+  h *= fit;
+  const f = frameWidth(w, h);
+  const frame = frameMat ?? new MeshStandardMaterial({ color: FRAME_COLORS[place.frame], roughness: 0.5 });
   const edge = new MeshStandardMaterial({ color: "#e9e4da", roughness: 0.9 });
   const face = new MeshStandardMaterial({
     map,
@@ -258,12 +280,14 @@ async function hangFeatured(scene, featured, isCancelled) {
     m.position.set(x, y, z);
     return m;
   };
-  const centre = new Vector3(...PRODUCTS.find((p) => p.id === slot).centre);
+  const centre = v3(place.centre);
+  const right = v3(place.right);
+  const normal = v3(place.normal);
   const group = new Group();
   // (local axes: x the wall's right, y up, z out into the room)
   group.matrixAutoUpdate = false;
-  group.matrix.makeBasis(FEATURE_RIGHT, FEATURE_UP, FEATURE_NORMAL).setPosition(centre);
-  const D = FEATURE_DEPTH;
+  group.matrix.makeBasis(right, UP, normal).setPosition(centre);
+  const D = FRAME_DEPTH;
   group.add(
     box(w + 2 * f, f, D, 0, h / 2 + f / 2, D / 2, frame),
     box(w + 2 * f, f, D, 0, -h / 2 - f / 2, D / 2, frame),
@@ -284,12 +308,7 @@ async function hangFeatured(scene, featured, isCancelled) {
       if (frame !== frameMat) frame.dispose();
     },
   };
-  // its eye icon, just inside the new frame's top-right corner
-  PRODUCT_POS.get(slot)
-    .copy(centre)
-    .addScaledVector(FEATURE_RIGHT, w / 2 + f - 0.14)
-    .addScaledVector(FEATURE_UP, h / 2 + f - 0.14)
-    .addScaledVector(FEATURE_NORMAL, 0.08);
+  FRAME_CORNERS.set(slot, cornersOf(centre, right, normal, [w + 2 * f, h + 2 * f]));
   return true;
 }
 
@@ -388,21 +407,8 @@ function Rooms({ onReady }) {
 
 const tmpPos = new Vector3();
 const tmpTarget = new Vector3();
-const eye = new Vector3();
-const eyeView = new Vector3();
-const PRODUCT_POS = new Map(PRODUCTS.map((w) => [w.id, new Vector3(...w.pos)]));
 
-/** Where a point is on screen in px, or null if it is behind the camera or not well inside the screen (below `top`). */
-function onScreen(p, camera, size, top = 0) {
-  if (eyeView.copy(p).applyMatrix4(camera.matrixWorldInverse).z > -0.2) return null;
-  eye.copy(p).project(camera);
-  const x = ((eye.x + 1) / 2) * size.width;
-  const y = ((1 - eye.y) / 2) * size.height;
-  if (x < EYE_EDGE || x > size.width - EYE_EDGE || y < top + EYE_EDGE || y > size.height - BOTTOM_BAR) return null;
-  return { x, y };
-}
-
-/** Moves the camera along the walk and keeps the eye icons and the open card on their works. */
+/** Moves the camera along the walk and keeps each work's wall label beside it. */
 function syncFrame(store, camera, size, dt, flags) {
   const p = store.step(dt);
   samplePath(p, tmpPos, tmpTarget);
@@ -410,43 +416,28 @@ function syncFrame(store, camera, size, dt, flags) {
   camera.lookAt(tmpTarget);
   camera.updateMatrixWorld();
 
-  // the doors: open as the walk comes to them, the bedroom's shut behind it
+  // the doors: open as the walk comes to them, and some shut behind it
   for (const d of hungDoors) {
     const open = ease(d.open[0], d.open[1], p) * (d.close ? 1 - ease(d.close[0], d.close[1], p) : 1);
     d.pivot.rotation.y = MathUtils.degToRad(d.openDeg) * open;
   }
 
-  let openAt = null;
+  // each work's wall label, while the walk arrives at the work and holds on it
+  // (shown only while most of the work is on screen, or it fills the width)
+  const spots = [];
   for (const w of PRODUCTS) {
-    const el = store.eyeEls.get(w.id);
+    const el = store.workEls.get(w.id);
     if (!el) continue;
-    // (a margin either side: the camera eases to a stop a hair short of it)
-    const at =
-      p >= w.range[0] - RANGE_MARGIN && p <= w.range[1] + RANGE_MARGIN ? onScreen(PRODUCT_POS.get(w.id), camera, size, store.inset) : null;
-    const show = Boolean(at);
-    if (show !== flags.eyes[w.id]) {
-      flags.eyes[w.id] = show;
+    const [from, to] = LABEL_SHOWS[w.id];
+    const f = p >= from && p <= to ? frameOnScreen(FRAME_CORNERS.get(w.id), camera, size) : null;
+    const show = Boolean(f) && (f.seen > 0.6 || f.across > 0.7);
+    if (show !== flags.works[w.id]) {
+      flags.works[w.id] = show;
       el.setAttribute("data-visible", String(show));
-      el.tabIndex = show ? 0 : -1;
     }
-    if (at) el.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`;
-    if (store.open === w.id) openAt = at;
+    if (show) spots.push(labelSpot(el, f, size));
   }
-  // the open card stays beside its icon, and closes once the walk moves on
-  if (store.open) {
-    if (!openAt) store.setOpen(null);
-    else if (store.cardEl && size.width > 640) {
-      const card = store.cardEl;
-      const w = card.offsetWidth;
-      const h = card.offsetHeight;
-      const left = openAt.x > size.width * 0.55;
-      const x = left ? openAt.x - CARD_GAP - w : openAt.x + CARD_GAP;
-      const top = (store.headerEl?.offsetHeight ?? 0) + store.inset + 12;
-      const y = Math.min(Math.max(openAt.y - 24, top), size.height - BOTTOM_BAR - h);
-      card.style.transform = `translate3d(${Math.min(Math.max(x, EDGE), size.width - w - EDGE).toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      card.setAttribute("data-side", left ? "left" : "right");
-    }
-  }
+  placeLabels(spots, size);
 
   const away = Math.min(1, Math.max(0, (p - WELCOME_FROM) / (WELCOME_TO - WELCOME_FROM)));
   if (store.welcomeEl && away !== flags.away) {
@@ -462,7 +453,7 @@ function syncFrame(store, camera, size, dt, flags) {
 
 function CameraRig() {
   const store = useShowroom();
-  const flags = useRef({ bright: false, eyes: {}, away: -1 });
+  const flags = useRef({ bright: false, works: {}, away: -1 });
   const size = useThree((s) => s.size);
   const get = useThree((s) => s.get);
   // On screens narrower than the 4:3 the walk is composed for, the lens

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import PhotoWall, { SCALES } from "./PhotoWall";
+import PhotoWall, { WALL_CM } from "./PhotoWall";
 import { DEFAULT, FRAMES, fromSearch, MOUNTS, PAINTS, toSearch, wallHex, wallName, WORKS } from "./studio";
 import styles from "./showroom.module.css";
 
@@ -56,7 +56,8 @@ export default function WallStudio({ art }) {
   // the visitor's photo of their wall (an object URL: it never leaves the device)
   const [photo, setPhoto] = useState(null);
   const [photoPos, setPhotoPos] = useState(PHOTO_START);
-  const [photoScale, setPhotoScale] = useState(1);
+  // how wide the wall in the photo is, side to side (cm), so the work is drawn to scale
+  const [photoWall, setPhotoWall] = useState(WALL_CM.start);
   const fileRef = useRef(null);
   const photoRef = useRef(null);
 
@@ -71,7 +72,7 @@ export default function WallStudio({ art }) {
     photoRef.current = URL.createObjectURL(file);
     setPhoto(photoRef.current);
     setPhotoPos(PHOTO_START);
-    setPhotoScale(1);
+    setPhotoWall(WALL_CM.start);
   };
 
   const removePhoto = () => {
@@ -133,21 +134,21 @@ export default function WallStudio({ art }) {
                 frame={design.frame}
                 mount={design.mount}
                 pos={photoPos}
-                scale={photoScale}
+                wallCm={photoWall}
                 onMove={setPhotoPos}
               />
-              <p className={`${styles.previewHint} ${styles.photoHint}`}>Drag the work to place it</p>
+              <p className={`${styles.previewHint} ${styles.photoHint}`}>Set your wall&rsquo;s width for true size &middot; drag to place</p>
               <div className={styles.photoTools}>
                 <label className={styles.photoSize}>
-                  <span>Size</span>
+                  <span>Wall width {(photoWall / 100).toFixed(1)} m</span>
                   <input
                     type="range"
-                    min={SCALES.min * 100}
-                    max={SCALES.max * 100}
-                    step={5}
-                    value={Math.round(photoScale * 100)}
-                    onChange={(e) => setPhotoScale(Number(e.target.value) / 100)}
-                    aria-label="Size of the work on your photo"
+                    min={WALL_CM.min}
+                    max={WALL_CM.max}
+                    step={10}
+                    value={photoWall}
+                    onChange={(e) => setPhotoWall(Number(e.target.value))}
+                    aria-label="How wide the wall in your photo is, side to side, in centimetres"
                   />
                 </label>
                 <button type="button" className={styles.photoToolButton} onClick={removePhoto}>

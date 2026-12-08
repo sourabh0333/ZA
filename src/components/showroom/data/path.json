@@ -286,70 +286,82 @@
    "room": "Entrance",
    "pos": [
     5.34,
-    2.08,
-    -2.91
+    2.2072,
+    -3.1072
    ],
    "centre": [
     5.26,
-    1.62,
+    1.7,
     -2.6
    ],
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "right": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "frameSize": [
+    1.2944,
+    1.2944
+   ],
+   "space": [
+    1.5,
+    1.4
+   ],
+   "frame": "walnut",
    "at": 0.066,
    "range": [
     0.0,
     0.1132
    ],
-   "title": "Guardian at the window",
-   "artist": "Nandini Saha Ghosh",
+   "title": "Tune of Freedom",
+   "artist": "Sourav Sinha",
    "medium": "Acrylic",
-   "size": "28 \u00d7 43 cm",
-   "image": "/gallery/art/z1496.webp",
-   "aspect": 0.75,
-   "page": "https://zigguratss.com/artwork/painting/landscape/fine-art/acrylic-/guardian-at-the-window--1496"
+   "size": "122 \u00d7 122 cm",
+   "image": "/gallery/art/z1624.webp",
+   "aspect": 1.004,
+   "page": "https://zigguratss.com/artwork/painting/conceptual/figurative/acrylic-/tune-of-freedom--1624"
   },
   {
    "id": "living",
    "room": "Living room",
    "pos": [
     0.5,
-    2.165,
-    -9.16
+    2.2948,
+    -9.3948
    ],
    "centre": [
     0.42,
     1.78,
     -8.5
    ],
+   "normal": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "right": [
+    -0.0,
+    0.0,
+    -1.0
+   ],
+   "frameSize": [
+    2.0696,
+    1.3096
+   ],
+   "space": [
+    2.3,
+    1.4
+   ],
+   "frame": "black",
    "at": 0.3302,
    "range": [
     0.2642,
     0.3679
-   ],
-   "title": "Golden Time",
-   "artist": "Prabhawana Shailesh",
-   "medium": "Watercolors",
-   "size": "51 \u00d7 38 cm",
-   "image": "/gallery/art/z1551.webp",
-   "aspect": 1.506,
-   "page": "https://zigguratss.com/artwork/painting/landscape/figurative/watercolors/golden-time-1551"
-  },
-  {
-   "id": "sideboard",
-   "room": "Living room",
-   "pos": [
-    1.14,
-    1.815,
-    -5.14
-   ],
-   "centre": [
-    1.75,
-    1.48,
-    -5.06
-   ],
-   "at": 0.4245,
-   "range": [
-    0.3679,
-    0.5
    ],
    "title": "Hornbill in the Ancient Treescape",
    "artist": "Akshay Sawant",
@@ -360,11 +372,56 @@
    "page": "https://zigguratss.com/artwork/painting/landscape/surrealism/acrylic-/hornbill-in-the-ancient-treescape"
   },
   {
+   "id": "sideboard",
+   "room": "Living room",
+   "pos": [
+    1.0898,
+    2.1102,
+    -5.14
+   ],
+   "centre": [
+    1.75,
+    1.6,
+    -5.06
+   ],
+   "normal": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "frameSize": [
+    1.6004,
+    1.3004
+   ],
+   "space": [
+    1.9,
+    1.45
+   ],
+   "frame": "walnut",
+   "at": 0.4245,
+   "range": [
+    0.3679,
+    0.5
+   ],
+   "title": "Silhouette",
+   "artist": "Richard Anbudurai",
+   "medium": "Canvas",
+   "size": "152 \u00d7 122 cm",
+   "image": "/gallery/art/z1383.webp",
+   "aspect": 1.244,
+   "page": "https://zigguratss.com/artwork/painting/abstract-expressionism/expressionism/canvas/silhouette-1383"
+  },
+  {
    "id": "dining",
    "room": "Dining room",
    "pos": [
-    8.64,
-    1.89,
+    8.6183,
+    1.9867,
     -5.14
    ],
    "centre": [
@@ -372,10 +429,119 @@
     1.58,
     -5.06
    ],
+   "normal": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "frameSize": [
+    1.2434,
+    1.0934
+   ],
+   "space": [
+    1.4,
+    1.3
+   ],
+   "frame": "black",
    "at": 0.5,
    "range": [
     0.4245,
     0.566
+   ],
+   "title": "EMOTIONAL ATTACHMENT-4",
+   "artist": "PANCHU GHARAMI",
+   "medium": "Acrylic on canvas",
+   "size": "117 \u00d7 102 cm",
+   "image": "/gallery/art/z1656.webp",
+   "aspect": 1.131,
+   "page": "https://zigguratss.com/artwork/painting/realism/figurative/acrylic-on-canvas/emotional-attachment-4"
+  },
+  {
+   "id": "bedroom",
+   "room": "Bedroom",
+   "pos": [
+    13.26,
+    2.2783,
+    -1.1817
+   ],
+   "centre": [
+    13.34,
+    1.92,
+    -2.0
+   ],
+   "normal": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "right": [
+    -0.0,
+    0.0,
+    1.0
+   ],
+   "frameSize": [
+    1.9166,
+    0.9966
+   ],
+   "space": [
+    2.1,
+    1.1
+   ],
+   "frame": "walnut",
+   "at": 0.7453,
+   "range": [
+    0.6887,
+    0.7925
+   ],
+   "title": "Untitled-45",
+   "artist": "Dnyaneshwar Dhavale",
+   "medium": "Acrylic on canvas",
+   "size": "91 \u00d7 183 cm",
+   "image": "/gallery/art/z1672.webp",
+   "aspect": 2.062,
+   "page": "https://zigguratss.com/artwork/painting/abstraction/abstract/acrylic-on-canvas/untitled-45-1672"
+  },
+  {
+   "id": "study",
+   "room": "Study",
+   "pos": [
+    2.8602,
+    2.0952,
+    -4.86
+   ],
+   "centre": [
+    2.2,
+    1.66,
+    -4.94
+   ],
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "right": [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "frameSize": [
+    1.6004,
+    1.1504
+   ],
+   "space": [
+    1.9,
+    1.45
+   ],
+   "frame": "black",
+   "at": 0.1698,
+   "range": [
+    0.1132,
+    0.217
    ],
    "title": "Mushrooms in an Ancient Treescape",
    "artist": "Akshay Sawant",
@@ -386,82 +552,49 @@
    "page": "https://zigguratss.com/artwork/painting/landscape/surrealism/acrylic-/mushrooms-in-an-ancient-treescape"
   },
   {
-   "id": "bedroom",
-   "room": "Bedroom",
-   "pos": [
-    13.26,
-    2.19,
-    -1.39
-   ],
-   "centre": [
-    13.34,
-    1.92,
-    -2.0
-   ],
-   "at": 0.7453,
-   "range": [
-    0.6887,
-    0.7925
-   ],
-   "title": "Sonic Devotion",
-   "artist": "Anupam Pal",
-   "medium": "Acrylic on canvas",
-   "size": "96 \u00d7 48 cm",
-   "image": "/gallery/art/z1661.webp",
-   "aspect": 1.992,
-   "page": "https://zigguratss.com/artwork/painting/religious/religious/acrylic-on-canvas/sonic-devotion-1661"
-  },
-  {
-   "id": "study",
-   "room": "Study",
-   "pos": [
-    2.71,
-    1.995,
-    -4.86
-   ],
-   "centre": [
-    2.2,
-    1.66,
-    -4.94
-   ],
-   "at": 0.1698,
-   "range": [
-    0.1132,
-    0.217
-   ],
-   "title": "THE RIVER BANK",
-   "artist": "Madhushree Pawar",
-   "medium": "Watercolor",
-   "size": "76 \u00d7 56 cm",
-   "image": "/gallery/art/z1456.webp",
-   "aspect": 1.354,
-   "page": "https://zigguratss.com/artwork/painting/landscape/fine-art/watercolor-/the-river-bank--1456"
-  },
-  {
    "id": "sitting",
    "room": "Sitting room",
    "pos": [
     18.92,
-    2.335,
-    -1.61
+    2.2083,
+    -1.6517
    ],
    "centre": [
     19.0,
     1.85,
     -2.47
    ],
+   "normal": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "right": [
+    -0.0,
+    0.0,
+    1.0
+   ],
+   "frameSize": [
+    1.9166,
+    0.9966
+   ],
+   "space": [
+    2.4,
+    1.4
+   ],
+   "frame": "walnut",
    "at": 1.0,
    "range": [
     0.9434,
     1.0
    ],
-   "title": "Spellbound",
-   "artist": "Anupam Pal",
+   "title": "Untitled-44",
+   "artist": "Dnyaneshwar Dhavale",
    "medium": "Acrylic on canvas",
-   "size": "152 \u00d7 91 cm",
-   "image": "/gallery/art/z1623.webp",
-   "aspect": 1.633,
-   "page": "https://zigguratss.com/artwork/painting/everyday-life/figurative/acrylic-on-canvas/spellbound-1623"
+   "size": "91 \u00d7 183 cm",
+   "image": "/gallery/art/z1671.webp",
+   "aspect": 2.044,
+   "page": "https://zigguratss.com/artwork/painting/abstraction/aboriginal/acrylic-on-canvas/untitled-44-1671"
   }
  ],
  "doors": [

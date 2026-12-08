@@ -139,7 +139,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
  * The walk through a home, for a pop-up: the page behind does not scroll, so
  * the wheel (or a finger's drag) moves the walk itself, gliding smoothly
  * through the rooms as the page's scroll did; the arrow keys and the Rooms
- * menu travel to the next stop. Each work's eye icon opens its details.
+ * menu travel to the next stop. Each work's wall label shows as the walk arrives.
  */
 export default function ShowroomTour({ work }) {
   const [store] = useState(() => {
@@ -181,10 +181,7 @@ export default function ShowroomTour({ work }) {
     const glide = () => {
       at += (goal.current - at) * GLIDE;
       if (Math.abs(goal.current - at) < 1e-5) at = goal.current;
-      if (at !== store.target) {
-        store.setTarget(at);
-        store.setOpen(null);
-      }
+      if (at !== store.target) store.setTarget(at);
       frame = requestAnimationFrame(glide);
     };
     frame = requestAnimationFrame(glide);

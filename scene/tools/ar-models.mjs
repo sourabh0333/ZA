@@ -23,11 +23,20 @@ const catalogue = JSON.parse(await readFile(path.join(root, "src", "components",
 const FRAME = { width: 0.025, depth: 0.035, color: [0.1, 0.052, 0.028] }; // (linear: a dark walnut)
 const RECESS = 0.008; // how far the work sits back from the frame's face
 const TEXTURE = 1024; // px, the image's long side
+// Texture sides are powers of two (the image stretched to them; the work's own
+// proportions come from the panel it is drawn on): some phones' AR viewers and
+// GPUs handle no other sizes well
+const pot = (n) => 2 ** Math.round(Math.log2(n));
 
-/** A work's real size in centimetres, as studio.js reckons it (the catalogue's larger number is the long side). */
+/** A work's real size in centimetres, as listed: as studio.js trueSize (the image says which way round). */
 function size(w) {
-  const long = Math.max(...(w.size.match(/\d+/g) ?? ["60"]).map(Number));
-  return w.aspect >= 1 ? [long, long / w.aspect] : [long * w.aspect, long];
+  const nums = (w.size.match(/\d+/g) ?? []).map(Number);
+  if (nums.length < 2) {
+    const long = nums[0] ?? 60;
+    return w.aspect >= 1 ? [long, Math.round(long / w.aspect)] : [Math.round(long * w.aspect), long];
+  }
+  const [a, b] = [Math.max(...nums), Math.min(...nums)];
+  return w.aspect >= 1 ? [a, b] : [b, a];
 }
 
 /** Adds an axis-aligned box [x0, x1] x [y0, y1] x [z0, z1] to the lists (only the faces asked for). */
@@ -52,15 +61,17 @@ function box(lists, [x0, x1], [y0, y1], [z0, z1], faces = "xXyYzZ") {
   }
 }
 
-function primitive(doc, buffer, lists, material) {
+/** A primitive from the lists (texture coordinates only where its material has a texture). */
+function primitive(doc, buffer, lists, material, textured = false) {
   const acc = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
-  return doc
+  const prim = doc
     .createPrimitive()
     .setAttribute("POSITION", acc("VEC3", new Float32Array(lists.pos)))
     .setAttribute("NORMAL", acc("VEC3", new Float32Array(lists.nrm)))
-    .setAttribute("TEXCOORD_0", acc("VEC2", new Float32Array(lists.uv)))
     .setIndices(acc("SCALAR", new Uint16Array(lists.idx)))
     .setMaterial(material);
+  if (textured) prim.setAttribute("TEXCOORD_0", acc("VEC2", new Float32Array(lists.uv)));
+  return prim;
 }
 
 const lists = () => ({ pos: [], nrm: [], uv: [], idx: [] });
@@ -88,12 +99,16 @@ async function build(w) {
   box(frame, [-ox - f, -ox], [-oy, oy], [0, D]);
   box(frame, [ox, ox + f], [-oy, oy], [0, D]);
 
-  // the work: its image filling the opening, set back a little from the frame's face, cropped to fill (cover)
+  // the work: its image filling the opening, set back a little from the frame's face
   const art = lists();
   box(art, [-W / 2, W / 2], [-H / 2, H / 2], [face, face], "Z");
   const image = path.join(root, "public", w.image.replace(/^\//, ""));
-  const jpeg = await sharp(image)
-    .resize({ width: Math.round(TEXTURE * Math.min(1, W / H)), height: Math.round(TEXTURE * Math.min(1, H / W)), fit: "cover" })
+  // (first cropped evenly to the listed proportions, never stretched, then to powers of two)
+  const cropped = await sharp(image)
+    .resize({ width: W >= H ? TEXTURE : Math.round((TEXTURE * W) / H), height: W >= H ? Math.round((TEXTURE * H) / W) : TEXTURE, fit: "cover" })
+    .toBuffer();
+  const jpeg = await sharp(cropped)
+    .resize({ width: W >= H ? TEXTURE : pot((TEXTURE * W) / H), height: W >= H ? pot((TEXTURE * H) / W) : TEXTURE, fit: "fill" })
     .jpeg({ quality: 82, mozjpeg: true })
     .toBuffer();
   const texture = doc.createTexture(w.id).setImage(jpeg).setMimeType("image/jpeg");
@@ -102,7 +117,7 @@ async function build(w) {
   const mesh = doc
     .createMesh(w.id)
     .addPrimitive(primitive(doc, buffer, frame, mat("walnut", FRAME.color, 0.55)))
-    .addPrimitive(primitive(doc, buffer, art, artMat));
+    .addPrimitive(primitive(doc, buffer, art, artMat, true));
   const node = doc.createNode(w.title).setMesh(mesh);
   doc.createScene(w.title).addChild(node);
   doc.getRoot().setDefaultScene(doc.getRoot().listScenes()[0]);

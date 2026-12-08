@@ -27,6 +27,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 import bmesh
@@ -100,11 +101,11 @@ mk("terrazzo", ws("terrazzo", T.tinted_albedo("terrazzo_tiles", (1.0, 0.96, 0.9)
                   T.roughness("terrazzo_tiles", 0.7, 0.0), T.normal("terrazzo_tiles")), normal_strength=0.2, web={"env": 0.45})
 mk("paving", ws("paving", T.tinted_albedo("smooth_concrete_floor", (0.95, 0.93, 0.88), contrast=1.0, sat=0.2, target=0.35),
                 T.roughness("smooth_concrete_floor", 1.0, 0.0)), web={"env": 0.1})
-# warm white walls, a deeper greige in the bedroom, white ceilings
-mk("wall", ws("wall", T.tinted_albedo("clay_plaster", (1.0, 0.97, 0.92), contrast=0.25, sat=0.0, target=0.62),
-              T.roughness("clay_plaster", 1.0, 0.1), T.normal("clay_plaster")), normal_strength=0.1, web={"env": 0.05})
-mk("wall_greige", ws("wall_greige", T.tinted_albedo("clay_plaster", (1.0, 0.93, 0.84), contrast=0.3, sat=0.0, target=0.42),
-                     T.roughness("clay_plaster", 1.0, 0.1), T.normal("clay_plaster")), normal_strength=0.15, web={"env": 0.05})
+# the walls: the home page gallery's own (build_scene.py "plaster_dark"), a
+# smooth charcoal-brown microcement, faintly clouded, throughout; white ceilings
+mk("wall", ws("wall", T.tinted_albedo("grey_plaster_02", (0.25, 0.22, 0.19), 1.0, 0.5),
+              T.roughness("grey_plaster_02", 0.9, 0.1), T.normal("grey_plaster_02")), normal_strength=0.4, web={"env": 0.15})
+M["wall_greige"] = M["wall"]
 mk("ceiling", ws("ceiling", T.solid((0.78, 0.77, 0.75))), rough=0.95, web={"env": 0.0})
 mk("skirting", None, color=(0.78, 0.77, 0.74), rough=0.4, web={"env": 0.2})
 mk("travertine", ws("travertine", T.tinted_albedo("smooth_concrete_floor", (1.0, 0.97, 0.92), contrast=0.9, sat=0.3, target=0.45),
@@ -753,39 +754,70 @@ curtain("CurtainSitE", M["sheer"], SIT_WIN[1], 18.4, 0.2)
 print("[home] works")
 with open(os.path.join(PROJECT, "src", "components", "gallery", "data", "catalogue.json"), encoding="utf8") as f:
     CATALOGUE = json.load(f)
-# (slot, room, (x, y) on the wall's face, which way the work faces, centre z, width, height, frame)
+# (slot, room, (x, y) on the wall's face, which way the work faces, centre z,
+#  the wall space the framed work may take: width and height, frame). Each
+#  slot hangs the catalogue work that fills its space best at its true size.
 SLOTS = [
-    ("entrance", "Entrance", (FW, 2.6), 0, 1.62, 0.9, 1.2, "walnut"),
-    ("living", "Living room", (CH_X, 8.5), 0, 1.78, 1.6, 1.05, "black"),
-    ("sideboard", "Living room", (SIDEBOARD_X, SW), 90, 1.48, 1.5, 0.95, "walnut"),
-    ("dining", "Dining room", (9.1, SW), 90, 1.58, 1.2, 0.9, "black"),
-    ("bedroom", "Bedroom", (BE, BED_Y), 180, 1.92, 1.5, 0.82, "walnut"),
-    # (the two rooms added later choose last, so the others keep their works)
-    ("study", "Study", (STUDY_ART_X, SN), -90, 1.66, 1.3, 0.95, "black"),
-    ("sitting", "Sitting room", (W2, SIT_Y), 180, 1.85, 2.0, 1.25, "walnut"),
+    # over the console, beside the study's door
+    ("entrance", "Entrance", (FW, 2.6), 0, 1.7, 1.5, 1.4, "walnut"),
+    # on the chimney breast, over the fire
+    ("living", "Living room", (CH_X, 8.5), 0, 1.78, 2.3, 1.4, "black"),
+    ("sideboard", "Living room", (SIDEBOARD_X, SW), 90, 1.6, 1.9, 1.45, "walnut"),
+    # between the foyer's opening and the bedroom's door
+    ("dining", "Dining room", (9.1, SW), 90, 1.58, 1.4, 1.3, "black"),
+    # over the headboard
+    ("bedroom", "Bedroom", (BE, BED_Y), 180, 1.92, 2.1, 1.1, "walnut"),
+    ("study", "Study", (STUDY_ART_X, SN), -90, 1.66, 1.9, 1.45, "black"),
+    # over the sofa
+    ("sitting", "Sitting room", (W2, SIT_Y), 180, 1.85, 2.4, 1.4, "walnut"),
 ]
 used = set()
 
 
-def choose(aspect):
-    """The catalogue's closest work in proportion not hung yet."""
-    best = min((w for w in CATALOGUE if w["id"] not in used), key=lambda w: abs(math.log(w["aspect"] / aspect)))
+def true_size(w):
+    """A work's real size in metres, as listed and as the website gives it
+    (studio.js trueSize): the image says which way round the two numbers go."""
+    nums = [int(n) for n in re.findall(r"\d+", w["size"])]
+    if len(nums) < 2:
+        long = nums[0] if nums else 60
+        W, H = (long, round(long / w["aspect"])) if w["aspect"] >= 1 else (round(long * w["aspect"]), long)
+    else:
+        a, b = max(nums), min(nums)
+        W, H = (a, b) if w["aspect"] >= 1 else (b, a)
+    return W / 100, H / 100
+
+
+def frame_width(W, H):
+    return 0.025 + 0.01 * max(W, H)
+
+
+def choose(max_w, max_h):
+    """The catalogue work not hung yet that, framed at its true size, fills the space best."""
+    def fill(w):
+        W, H = true_size(w)
+        f = frame_width(W, H)
+        ow, oh = W + 2 * f, H + 2 * f
+        return (ow * oh) / (max_w * max_h) if ow <= max_w and oh <= max_h else -1
+    best = max((w for w in CATALOGUE if w["id"] not in used), key=fill)
+    assert fill(best) > 0, "no work fits"
     used.add(best["id"])
     return best
 
 
 FRAME_MAT = {"black": M["frame_black"], "walnut": M["walnut_dark"]}
 products = []
-for slot, room, (x, y), facing, zc, Wd, Ht, frame in SLOTS:
-    work = choose(Wd / Ht)
+for slot, room, (x, y), facing, zc, max_w, max_h, frame in SLOTS:
+    work = choose(max_w, max_h)
+    aw, ah = true_size(work)
     F = local((x, y, 0.0), facing)
-    fw, depth = 0.025 + 0.01 * max(Wd, Ht), 0.045
+    fw, depth = frame_width(aw, ah), 0.045
+    Wd, Ht = aw + 2 * fw, ah + 2 * fw
     z0 = zc - Ht / 2
+    print(f"[home]   {slot}: {work['id']} {work['title']!r} {work['size']} -> {aw:.2f} x {ah:.2f} m")
     for k, (size, c) in enumerate((((Wd, depth, fw), (0, -depth / 2, z0)), ((Wd, depth, fw), (0, -depth / 2, z0 + Ht - fw)),
                                    ((fw, depth, Ht - 2 * fw), (-Wd / 2 + fw / 2, -depth / 2, z0 + fw)),
                                    ((fw, depth, Ht - 2 * fw), (Wd / 2 - fw / 2, -depth / 2, z0 + fw)))):
         lbox(f"{slot}_frame{k}", FRAME_MAT[frame], F, size, c, facing, tile=0.4)
-    aw, ah = Wd - 2 * fw - 0.02, Ht - 2 * fw - 0.02
     img = bpy.data.images.load(os.path.join(PROJECT, "public", work["image"].lstrip("/")))
     mat = material(f"art_{slot}", None, rough=0.8, web={"env": 0.05, "work": work["id"]})
     nt = mat.node_tree
@@ -795,8 +827,9 @@ for slot, room, (x, y), facing, zc, Wd, Ht, frame in SLOTS:
     uvn.uv_map = "UVMap"
     nt.links.new(uvn.outputs["UV"], t.inputs["Vector"])
     nt.links.new(t.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
-    canvas = lbox(f"Art_{slot}", mat, F, (aw, 0.03, ah), (0, -0.03, z0 + fw + 0.01), facing)
-    # the image fills the canvas, cropped evenly to its proportions (cover)
+    # the canvas fills the frame's opening, at the work's true size; the image
+    # cropped evenly to its proportions (cover), never stretched
+    canvas = lbox(f"Art_{slot}", mat, F, (aw, 0.03, ah), (0, -0.03, z0 + fw), facing)
     r = work["aspect"] / (aw / ah)
     su, sv = (1 / r, 1.0) if r > 1 else (1.0, r)
     inv = F.inverted()
@@ -805,10 +838,12 @@ for slot, room, (x, y), facing, zc, Wd, Ht, frame in SLOTS:
         for li in poly.loop_indices:
             p = inv @ canvas.data.vertices[canvas.data.loops[li].vertex_index].co
             u = min(1, max(0, (p.x + aw / 2) / aw))
-            v = min(1, max(0, (p.z - (z0 + fw + 0.01)) / ah))
+            v = min(1, max(0, (p.z - (z0 + fw)) / ah))
             uvl.data[li].uv = ((1 - su) / 2 + u * su, (1 - sv) / 2 + v * sv)
+    rad = math.radians(facing)
     products.append({"id": slot, "room": room, "work": work, "eye": tuple(F @ Vector((Wd / 2 - 0.14, -0.08, zc + Ht / 2 - 0.14))),
-                     "centre": tuple(F @ Vector((0, 0, zc)))})
+                     "centre": tuple(F @ Vector((0, 0, zc))), "size": (round(Wd, 4), round(Ht, 4)), "space": (max_w, max_h),
+                     "frame": frame, "normal": (math.cos(rad), math.sin(rad), 0.0), "right": (-math.sin(rad), math.cos(rad), 0.0)})
 
 for mat in bpy.data.materials:
     if "web" not in mat:
@@ -894,7 +929,12 @@ path_data = {
     "keys": [{"p": k["p"], "pos": to_three(k["pos"]), "target": to_three(k["target"])} for k in keys],
     # each work on show: its eye icon (just inside its frame's top-right
     # corner), the stretch of the walk it shows over, and the catalogue's details
+    # each work on show: where it hangs (its centre on the wall, the wall's
+    # normal and right as seen from the room, the framed size and the space the
+    # wall has for it), the stretch of the walk it shows over, its catalogue details
     "products": [{"id": pr["id"], "room": pr["room"], "pos": to_three(pr["eye"]), "centre": to_three(pr["centre"]),
+                  "normal": to_three(pr["normal"]), "right": to_three(pr["right"]), "frameSize": list(pr["size"]),
+                  "space": list(pr["space"]), "frame": pr["frame"],
                   "at": P(times[WORK_KEY[pr["id"]]]),
                   "range": [P(times[max(0, WORK_KEY[pr["id"]] - 1)]), P(times[min(len(times) - 1, WORK_KEY[pr["id"]] + 1)])],
                   **{k: pr["work"][k] for k in ("title", "artist", "medium", "size", "image", "aspect", "page")}}

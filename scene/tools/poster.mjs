@@ -19,7 +19,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const SHOWROOM = process.env.ZA_SCENE === "showroom";
 // (imported by GalleryHero.jsx / ShowroomTour.jsx, so its URL changes with its content)
 const out = path.join(root, "src", "components", SHOWROOM ? "showroom" : "gallery", "poster.webp");
-const url = process.argv[2] || (SHOWROOM ? "http://localhost:3001/products/z1669?view=home" : "http://localhost:3001/");
+// (the showroom's from the page of the work over the living room's fire, z1403
+// in path.json: the walk opens there for every work the home does not hang,
+// so the still matches what most visitors' walks open on; run it again with
+// that slot's work id if the build hangs another there)
+const url = process.argv[2] || (SHOWROOM ? "http://localhost:3001/products/z1403?view=home" : "http://localhost:3001/");
 // (the showroom's view is the pop-up's, at its widest (1440 px) and a laptop's
 // proportions: 24 px round it, its 60 px bar on top)
 const [W, H] = SHOWROOM ? [1440 + 48, 800 + 48 + 61] : [2400, 1200];

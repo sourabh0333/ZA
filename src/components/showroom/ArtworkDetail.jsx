@@ -132,7 +132,7 @@ function ViewModal({ work, view, onShow, onClose }) {
           </button>
         </div>
         <div className={styles.modalBody} data-view={view}>
-          {view === "home" ? <ShowroomTour work={work} /> : view === "ar" ? <ArView work={work} /> : <WallStudio art={work.id} />}
+          {view === "home" ? <ShowroomTour work={work} /> : view === "ar" ? <ArView work={work} onPhoto={() => onShow("wall")} /> : <WallStudio art={work.id} />}
         </div>
       </div>
     </div>,

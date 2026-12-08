@@ -19,7 +19,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import "./grade";
 import { MODEL_URL, withMeshopt } from "./Scene";
-import { FRAMES, MOUNTS, WORKS, wallHex } from "./studio";
+import { coverUv, FRAMES, MOUNTS, wallHex, WORKS } from "./studio";
 
 // The studio's preview: one wall of the home, the living room's south wall
 // with its walnut sideboard, books, vase, lamp and a plant (taken from the
@@ -155,13 +155,22 @@ function Artwork({ work, size }) {
   const [texture, setTexture] = useState(null);
   useEffect(() => {
     let cancelled = false;
+    let own = null;
     loadTexture(work.image).then((t) => {
-      if (!cancelled) setTexture(t);
+      if (cancelled) return;
+      // (the image cropped evenly to the work's listed proportions, never stretched)
+      own = t.clone();
+      const { repeat, offset } = coverUv(work.aspect, work.width / work.height);
+      own.repeat.set(...repeat);
+      own.offset.set(...offset);
+      own.needsUpdate = true;
+      setTexture(own);
     });
     return () => {
       cancelled = true;
+      own?.dispose();
     };
-  }, [work.image]);
+  }, [work.image, work.aspect, work.width, work.height]);
 
   const { f, m, w, h, outerW, outerH, y } = size;
   const bare = f.id === "none";

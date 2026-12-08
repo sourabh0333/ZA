@@ -258,7 +258,8 @@ chair). Two doors lead off the kitchen's side: the nearer to the bedroom (a
 fluted walnut wardrobe, curtains at the window), which the walk visits
 first, and the further to a sitting room reaching past the kitchen (a sofa
 under a wide work, a pair of armchairs, a drinks cabinet, a marble bust),
-where it ends. Furniture keeps the usual clearances; the plan is
+where it ends. Its walls are the home page gallery's own smooth
+charcoal-brown plaster. Furniture keeps the usual clearances; the plan is
 drawn at the top of the script. Repeated furniture shares one mesh, so
 the model carries each piece once.
 
@@ -270,25 +271,32 @@ a meadow under mountains, which the build writes to `public/showroom/sky.webp`
 and the site uses as the background and, blurred, for the reflections.
 
 Each frame shows a work from the Zigguratss catalogue (`catalogue.json`,
-below), chosen for its proportions and built into the model, not rotated. People are at home in it: the gallery's own figures (`public/gallery/people`,
-see Visitors above), placed in `src/components/showroom/residents.js` (one
-at the shelves in the study, one at the dining table, two by the kitchen
-island, a couple by the sitting room's window, one strolling on the
-terrace) and fetched once the walk is showing, so they never hold it up. Its
-eye icon on the website opens a card with the work's details (`path.json`
-`products`).
+below) at its true size, framed: each wall has a space for a framed work
+(`SLOTS`) and hangs the work that fills it best, its image cropped evenly to
+the listed size, never stretched. Sizes everywhere on the site are the
+catalogue's listed ones (`studio.js` `trueSize`, which `ar-models.mjs` and the
+build follow): its two numbers, the image saying which way round. As the walk
+arrives at a work, its wall label shows beside it, as the home page's
+(`src/components/gallery/labels.js`, shared): title, artist, medium and size
+(`path.json` `products`). People are at home in it: the gallery's own figures
+(`public/gallery/people`, see Visitors above), placed in
+`src/components/showroom/residents.js` (one at the shelves in the study, one
+at the dining table, two by the kitchen island, a couple by the sitting
+room's window, one strolling on the terrace) and fetched once the walk is
+showing, so they never hold it up.
 
 While the walk prepares, the pop-up shows its first view as a still
 (`src/components/showroom/poster.webp`, captured from the running site with
-`ZA_SCENE=showroom node scene/tools/poster.mjs`: capture it again after a
-change to the entrance); on a computer the walk starts downloading once the
+`ZA_SCENE=showroom node scene/tools/poster.mjs`, from the page of the work
+over the living room's fire, where the walk opens for any work the home does
+not hang: capture it again after a change there); on a computer the walk starts downloading once the
 artwork's page has settled, and as the pointer comes to "View in a home".
 
 The walk shows the page's own work and opens at it: where the home already
 hangs it, at its frame; otherwise the site hangs it over the living room's
-fire in place of the work there, framed in black at its own proportions
-(`Scene.jsx` `hangFeatured`, `path.js` `FEATURE_SLOT`), and its eye icon
-gives its details. The other two views open with the page's work too.
+fire in place of the work there, framed in black at its true size, or as
+large as the chimney breast allows (`Scene.jsx` `hangFeatured`, `path.js`
+`FEATURE_SLOT`), its label giving its details. The other two views open with the page's work too.
 
 "Design your wall" (`src/components/showroom/WallStudio.jsx`) opens with the
 page's work on the wall, and lets a visitor paint it, hang any catalogue work at its real size
@@ -297,14 +305,21 @@ living room's sideboard, books, vase, lamp, plant and floor from the
 showroom's model and builds the wall, frames and lighting live, so it adds
 nothing to download. The choices live in the page's address
 (`?wall=sage&art=z1672&frame=walnut&mount=slim`), so a design can be shared.
+On a photo of the visitor's own wall (`PhotoWall.jsx`), they set how wide the
+wall in the photo is, and the work is drawn at its true size against it.
 
 "View in your room" (`src/components/showroom/ArView.jsx`, `?view=ar`) puts
 the work on the visitor's own wall through their phone's camera, at its true
 size in a slim walnut frame (no mount, as a canvas is hung: 2.5 cm larger each
 side), with no app: Google's
-`<model-viewer>` hands the model to the phone's own viewer (Scene Viewer or
-WebXR on Android, Quick Look on an iPhone, which it converts the model for),
-placing it on a wall (`ar-placement="wall"`). On a computer the model turns
+`<model-viewer>` hands the model to the phone's own viewer (Google's Scene
+Viewer first on Android, as it opens on the most phones, then the browser's
+WebXR if that will not start; Quick Look on an iPhone, which it converts the
+model for), placing it on a wall (`ar-placement="wall"`). Where a phone cannot
+(Firefox, an app's built-in browser such as Instagram's or WhatsApp's, a phone
+without Google Play Services for AR), the view says why and what to do (open
+the page in Chrome or Safari, with the link to copy) and offers a photo of the
+wall instead. On a computer the model turns
 in 3D, beside a QR code that opens the same view on a phone. model-viewer is
 loaded from Google's hosted libraries only when the view opens (its npm
 package pins an older three.js than the site's). The models are made from the
@@ -316,7 +331,8 @@ node scene/tools/ar-models.mjs [id ...]   # writes public/ar/<id>.glb
 
 (run it again after the catalogue changes). Each is a plain glTF of the
 framed work facing +Z, its back at z = 0 for the wall, with its image as a
-1024 px JPEG (about 165 KB). The phone's viewer fetches the model from the
+JPEG of 1024 px with power-of-two sides (about 160 KB); all pass the Khronos
+glTF validator without a message. The phone's viewer fetches the model from the
 site's own address, so AR needs the site served where the phone can reach
 it (the deployed site; a phone cannot open `localhost`).
 

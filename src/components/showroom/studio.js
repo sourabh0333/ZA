@@ -38,15 +38,40 @@ export const MOUNTS = [
 ];
 
 /**
- * The catalogue's works with their real size in centimetres. The catalogue's
- * two numbers come in no fixed order, so the image gives the proportions and
- * the larger number the long side.
+ * A work's real size in centimetres, as the catalogue lists it. Its two
+ * numbers come in no fixed order, so the image says which way round: the
+ * larger is the width of a landscape work, the height of a portrait one. (A
+ * listing with one number: that is the long side, the image giving the other.)
+ * Shared by scene/tools/ar-models.mjs and scene/build_showroom.py.
  */
+export function trueSize(w) {
+  const nums = (w.size.match(/\d+/g) ?? []).map(Number);
+  if (nums.length < 2) {
+    const long = nums[0] ?? 60;
+    return w.aspect >= 1 ? [long, Math.round(long / w.aspect)] : [Math.round(long * w.aspect), long];
+  }
+  const [a, b] = [Math.max(...nums), Math.min(...nums)];
+  return w.aspect >= 1 ? [a, b] : [b, a];
+}
+
+/**
+ * How an image fills a canvas of other proportions, cropped evenly (as CSS's
+ * object-fit: cover): the texture repeat and offset for three.js.
+ */
+export function coverUv(imageAspect, canvasAspect) {
+  if (imageAspect > canvasAspect) {
+    const x = canvasAspect / imageAspect;
+    return { repeat: [x, 1], offset: [(1 - x) / 2, 0] };
+  }
+  const y = imageAspect / canvasAspect;
+  return { repeat: [1, y], offset: [0, (1 - y) / 2] };
+}
+
+/** The catalogue's works with their real size in centimetres (trueSize) and their shape. */
 export const WORKS = catalogue.map((w) => {
-  const long = Math.max(...(w.size.match(/\d+/g) ?? ["60"]).map(Number));
-  const [width, height] = w.aspect >= 1 ? [long, long / w.aspect] : [long * w.aspect, long];
+  const [width, height] = trueSize(w);
   const shape = w.aspect > 1.15 ? "landscape" : w.aspect < 0.87 ? "portrait" : "square";
-  return { ...w, width: Math.round(width), height: Math.round(height), shape };
+  return { ...w, width, height, shape };
 });
 
 export const DEFAULT = { wall: "greige", art: WORKS[0].id, frame: "walnut", mount: "slim" };

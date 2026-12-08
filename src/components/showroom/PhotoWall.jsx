@@ -5,12 +5,12 @@ import { FRAMES, MOUNTS } from "./studio";
 import styles from "./showroom.module.css";
 
 // The studio's preview on the visitor's own photo of their wall: the work, in
-// its frame and mount, laid over the photo with a shadow under it. A photo has
-// no scale of its own, so the work starts at about the width it would take on
-// a wall this wide, and the visitor sizes it (`scale`) and drags it into place
-// (`pos`, the work's centre as a share of the photo's width and height).
-export const PHOTO_WALL_CM = 350;
-export const SCALES = { min: 0.3, max: 2.5 };
+// its frame and mount, laid over the photo with a shadow under it, to scale.
+// A photo has no scale of its own, so the visitor says how wide the wall it
+// shows is (`wallCm`, from side to side of the photo) and the work is drawn at
+// its true size against that; they drag it into place (`pos`, the work's
+// centre as a share of the photo's width and height).
+export const WALL_CM = { min: 100, max: 800, start: 350 };
 
 // each frame's finish, drawn in CSS (as the 3D preview's mouldings)
 const FINISH = {
@@ -21,7 +21,7 @@ const FINISH = {
   gold: "linear-gradient(135deg, #8a6a2f, #e6cb96 45%, #b8924a 70%, #7d5f2b)",
 };
 
-export default function PhotoWall({ photo, work, frame, mount, pos, scale, onMove }) {
+export default function PhotoWall({ photo, work, frame, mount, pos, wallCm, onMove }) {
   const boxRef = useRef(null);
   const [width, setWidth] = useState(0);
 
@@ -36,7 +36,7 @@ export default function PhotoWall({ photo, work, frame, mount, pos, scale, onMov
   const f = FRAMES.find((x) => x.id === frame) ?? FRAMES[0];
   const bare = f.id === "none";
   const m = bare ? 0 : (MOUNTS.find((x) => x.id === mount) ?? MOUNTS[0]).width;
-  const pxPerCm = (width / PHOTO_WALL_CM) * scale;
+  const pxPerCm = width / wallCm;
   const artW = work.width * pxPerCm;
   const artH = work.height * pxPerCm;
   const fw = f.width * 100 * pxPerCm;
@@ -86,7 +86,7 @@ export default function PhotoWall({ photo, work, frame, mount, pos, scale, onMov
         >
           <div className={styles.photoMount} style={{ padding: mw, background: mw > 0 ? "#f3f0e8" : "transparent" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={work.image} alt="" draggable={false} style={{ width: artW, height: artH }} />
+            <img src={work.image} alt="" draggable={false} style={{ width: artW, height: artH, objectFit: "cover" }} />
           </div>
         </div>
       )}
