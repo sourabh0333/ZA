@@ -284,6 +284,12 @@ While the walk prepares, the pop-up shows its first view as a still
 change to the entrance); on a computer the walk starts downloading once the
 artwork's page has settled, and as the pointer comes to "View in a home".
 
+The walk shows the page's own work and opens at it: where the home already
+hangs it, at its frame; otherwise the site hangs it over the living room's
+fire in place of the work there, framed in black at its own proportions
+(`Scene.jsx` `hangFeatured`, `path.js` `FEATURE_SLOT`), and its eye icon
+gives its details. The other two views open with the page's work too.
+
 "Design your wall" (`src/components/showroom/WallStudio.jsx`) opens with the
 page's work on the wall, and lets a visitor paint it, hang any catalogue work at its real size
 and choose its frame and mount. Its preview (`WallScene.jsx`) borrows the

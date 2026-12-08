@@ -7,7 +7,7 @@ import { preload } from "react-dom";
 import { useProgress } from "@react-three/drei";
 import { GalleryContext } from "../gallery/store";
 import { Welcome } from "../gallery/Overlay";
-import { getStops, WALK } from "./path";
+import { FEATURE_SLOT, getStops, PRODUCTS, WALK } from "./path";
 import { ShowroomStore } from "./store";
 import { ShowroomOverlay } from "./Overlay";
 // the tour's first view, captured from the site (ZA_SCENE=showroom node scene/tools/poster.mjs);
@@ -120,6 +120,17 @@ function TourLoader({ store, ready }) {
   );
 }
 
+/**
+ * Where the work the visitor came from hangs in the home: its own frame if the
+ * home already shows it, or else over the living room's fire, in place of the
+ * work there (Scene.jsx hangs it).
+ */
+function featuring(work) {
+  if (!work) return null;
+  const own = PRODUCTS.find((p) => p.image === work.image);
+  return own ? { slot: own.id, work, swap: false } : { slot: FEATURE_SLOT, work, swap: true };
+}
+
 /** The stop at or nearest to progress p. */
 const nearest = (stops, p) => stops.reduce((best, s, i) => (Math.abs(s - p) < Math.abs(stops[best] - p) ? i : best), 0);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -130,13 +141,22 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
  * through the rooms as the page's scroll did; the arrow keys and the Rooms
  * menu travel to the next stop. Each work's eye icon opens its details.
  */
-export default function ShowroomTour() {
-  const [store] = useState(() => new ShowroomStore());
+export default function ShowroomTour({ work }) {
+  const [store] = useState(() => {
+    const s = new ShowroomStore();
+    s.featured = featuring(work);
+    // (the walk opens at the work, already there)
+    if (s.featured) {
+      s.setTarget(PRODUCTS.find((p) => p.id === s.featured.slot).at);
+      s.snap();
+    }
+    return s;
+  });
   const mode = useSyncExternalStore(noSubscribe, getMode, () => "pending");
   const [ready, setReady] = useState(false);
   const stageRef = useRef(null);
   // where the wheel, a drag, a key or the Rooms menu has sent the walk (0..1)
-  const goal = useRef(0);
+  const goal = useRef(store.target);
   const stops = getStops();
   if (mode === "webgl") {
     preload(MODEL_URL, { as: "fetch", crossOrigin: "anonymous" });
