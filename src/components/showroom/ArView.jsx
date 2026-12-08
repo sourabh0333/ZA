@@ -98,8 +98,10 @@ export default function ArView({ work, onPhoto }) {
   const [modes, setModes] = useState(MODES);
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState("");
-  // the in-page camera view is open
+  // the in-page camera view is open, and the answer to whether it may use the
+  // orientation sensor (asked on the opening tap, where the phone wants that)
   const [camera, setCamera] = useState(false);
+  const [motion, setMotion] = useState(null);
   // whether the browser's own AR runs here (null: not known yet); on Android its
   // absence means no ARCore, so Google's viewer cannot open the camera either
   const [xr, setXr] = useState(null);
@@ -169,12 +171,19 @@ export default function ArView({ work, onPhoto }) {
     setTrouble(null);
     viewerRef.current?.activateAR?.();
   };
+  const openCamera = () => {
+    // (only iPhones need asking; where Chrome has the call it may answer no
+    // without asking, and Android gives the sensor freely)
+    const ask = dev.ios && window.DeviceOrientationEvent?.requestPermission;
+    setMotion(ask ? ask.call(window.DeviceOrientationEvent).catch(() => "denied") : "granted");
+    setCamera(true);
+  };
   // true-size AR is not to be had on this phone: the camera view is the way
   const noAr = dev.phone && (status === "phone" || trouble === "failed" || (dev.android && xr === false));
 
   return (
     <div className={styles.ar}>
-      {camera && <CameraWall work={work} onClose={() => setCamera(false)} />}
+      {camera && <CameraWall work={work} motion={motion} onClose={() => setCamera(false)} />}
       <div className={styles.arStage}>
         <model-viewer
           ref={viewerRef}
@@ -236,7 +245,7 @@ export default function ArView({ work, onPhoto }) {
         )}
         {noAr && (
           <>
-            <button type="button" className={styles.arButton} onClick={() => setCamera(true)}>
+            <button type="button" className={styles.arButton} onClick={openCamera}>
               <PhoneIcon />
               Open the camera
             </button>
@@ -266,7 +275,7 @@ export default function ArView({ work, onPhoto }) {
         )}
         {status === "ar" && !noAr && (
           <div className={styles.arHelpActions}>
-            <button type="button" className={styles.chip} onClick={() => setCamera(true)}>
+            <button type="button" className={styles.chip} onClick={openCamera}>
               Or open the camera here
             </button>
           </div>
