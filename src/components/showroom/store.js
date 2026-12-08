@@ -7,6 +7,9 @@ export class ShowroomStore extends GalleryStore {
   cardEl = null;
   open = null; // the id of the work whose card is open
   inset = 0; // px of bar under the header (an artwork's view bar) the cards and icons keep clear of
+  // the work the visitor came from (an artwork's page): the slot it hangs in,
+  // the work, and whether it takes the place of the model's own (swap)
+  featured = null;
   openListeners = new Set();
 
   setEye(id, el) {

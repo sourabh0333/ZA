@@ -22,6 +22,9 @@ export const PRODUCTS = pathData.products;
 // the doors that swing with the walk: hinge, how far open, and over which
 // stretches of the walk they open and (the bedroom's) shut again
 export const DOORS = pathData.doors ?? [];
+// where an artwork's page hangs its work when the home does not already show
+// it: over the living room's fire (ShowroomTour.jsx, Scene.jsx)
+export const FEATURE_SLOT = "living";
 
 // Where the walk comes to rest: each room's start and each stop that frames works.
 const STOPS = [...new Set([...ROOMS.map((r) => r.p), ...PRODUCTS.map((w) => w.at)])].sort((a, b) => a - b);

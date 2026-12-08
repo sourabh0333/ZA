@@ -22,10 +22,19 @@ export function meta(w) {
  * (Scene.jsx keeps each on its work) that opens the work's card, the Rooms
  * menu and the fullscreen button.
  */
+/** What hangs in a slot: the model's own work, or the work the visitor came from, hung in its place. */
+function shownWork(store, id) {
+  const base = PRODUCTS.find((w) => w.id === id);
+  const f = store.featured;
+  if (!base || !f?.swap || f.slot !== id) return base;
+  const { title, artist, medium, size, image, aspect, page } = f.work;
+  return { ...base, title, artist, medium, size, image, aspect, page };
+}
+
 export function ShowroomOverlay() {
   const store = useGallery();
   const open = useSyncExternalStore(store.subscribeOpen, store.getOpen, () => null);
-  const work = PRODUCTS.find((w) => w.id === open);
+  const work = shownWork(store, open);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const roomsRef = useRef(null);
   const fullscreen = useSyncExternalStore(noSubscribe, canFullscreen, () => false);
@@ -75,7 +84,7 @@ export function ShowroomOverlay() {
         <span className={gallery.frameRight} />
       </div>
 
-      {PRODUCTS.map((w) => (
+      {PRODUCTS.map((p) => shownWork(store, p.id)).map((w) => (
         <button
           key={w.id}
           type="button"

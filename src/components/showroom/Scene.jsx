@@ -5,11 +5,14 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import {
   AgXToneMapping,
+  BoxGeometry,
   Color,
   EquirectangularReflectionMapping,
   Group,
   HemisphereLight,
   MathUtils,
+  Mesh,
+  MeshStandardMaterial,
   PMREMGenerator,
   PointLight,
   RectAreaLight,
@@ -82,6 +85,18 @@ const WINDOWS = [
 ];
 // how strongly the garden's reflections light the people (the rooms' lights do the rest)
 const PEOPLE_LIGHT = 0.8;
+// The work the visitor came from, when the home does not already hang it
+// (store.featured), goes over the living room's fire in place of the model's
+// own: framed in black as that one, at its own proportions, as large as fits a
+// box on the chimney breast clear of the fire below and the ceiling above
+// (metres, frame included); the breast faces east, and its right, seen from
+// the room, is north
+const FEATURE_BOX = [1.9, 1.4];
+const FEATURE_FRAME = 0.035;
+const FEATURE_DEPTH = 0.045;
+const FEATURE_NORMAL = new Vector3(1, 0, 0);
+const FEATURE_RIGHT = new Vector3(0, 0, -1);
+const FEATURE_UP = new Vector3(0, 1, 0);
 
 /** Lights the rooms live: the room lights and a dim sky-and-floor fill, added
  * to the model so its shaders are compiled for them from the start. */
@@ -187,6 +202,97 @@ function texturesOf(root) {
   return [...found];
 }
 
+/**
+ * Hangs store.featured's work in its slot in place of the model's own (and
+ * takes down one hung for an earlier visit: the model is cached), or, when
+ * the home already hangs it, leaves the model as it is. Puts the slot's eye
+ * icon at the new frame's corner. Resolves false if cancelled meanwhile.
+ */
+async function hangFeatured(scene, featured, isCancelled) {
+  const map = featured?.swap ? await new TextureLoader().loadAsync(featured.work.image) : null;
+  if (isCancelled()) {
+    map?.dispose();
+    return false;
+  }
+  const old = scene.userData.featured;
+  if (old) {
+    old.group.removeFromParent();
+    old.dispose();
+    for (const o of old.hidden) o.visible = true;
+    scene.userData.featured = null;
+  }
+  for (const w of PRODUCTS) PRODUCT_POS.get(w.id).set(...w.pos);
+  if (!map) return true;
+
+  const { slot, work } = featured;
+  const hidden = [];
+  let frameMat = null;
+  scene.traverse((o) => {
+    if (o.name !== `Art_${slot}` && !o.name.startsWith(`${slot}_frame`)) return;
+    hidden.push(o);
+    if (o.isMesh && o.name !== `Art_${slot}`) frameMat ??= o.material;
+  });
+  for (const o of hidden) o.visible = false;
+
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  const f = FEATURE_FRAME;
+  const a = work.aspect;
+  const w = Math.min(FEATURE_BOX[0] - 2 * f, (FEATURE_BOX[1] - 2 * f) * a);
+  const h = w / a;
+  const frame = frameMat ?? new MeshStandardMaterial({ color: "#121110", roughness: 0.5 });
+  const edge = new MeshStandardMaterial({ color: "#e9e4da", roughness: 0.9 });
+  const face = new MeshStandardMaterial({
+    map,
+    roughness: 0.8,
+    emissive: new Color(1, 1, 1),
+    emissiveMap: map,
+    emissiveIntensity: ART_GLOW,
+    envMapIntensity: 0.25,
+  });
+  const geometries = [];
+  const box = (sx, sy, sz, x, y, z, material) => {
+    const g = new BoxGeometry(sx, sy, sz);
+    geometries.push(g);
+    const m = new Mesh(g, material);
+    m.position.set(x, y, z);
+    return m;
+  };
+  const centre = new Vector3(...PRODUCTS.find((p) => p.id === slot).centre);
+  const group = new Group();
+  // (local axes: x the wall's right, y up, z out into the room)
+  group.matrixAutoUpdate = false;
+  group.matrix.makeBasis(FEATURE_RIGHT, FEATURE_UP, FEATURE_NORMAL).setPosition(centre);
+  const D = FEATURE_DEPTH;
+  group.add(
+    box(w + 2 * f, f, D, 0, h / 2 + f / 2, D / 2, frame),
+    box(w + 2 * f, f, D, 0, -h / 2 - f / 2, D / 2, frame),
+    box(f, h, D, -w / 2 - f / 2, 0, D / 2, frame),
+    box(f, h, D, w / 2 + f / 2, 0, D / 2, frame),
+    // the canvas, the image on its front (a box's faces: +x, -x, +y, -y, +z, -z)
+    box(w, h, 0.03, 0, 0, 0.015, [edge, edge, edge, edge, face, edge]),
+  );
+  scene.add(group);
+  scene.userData.featured = {
+    group,
+    hidden,
+    dispose() {
+      for (const g of geometries) g.dispose();
+      edge.dispose();
+      face.dispose();
+      map.dispose();
+      if (frame !== frameMat) frame.dispose();
+    },
+  };
+  // its eye icon, just inside the new frame's top-right corner
+  PRODUCT_POS.get(slot)
+    .copy(centre)
+    .addScaledVector(FEATURE_RIGHT, w / 2 + f - 0.14)
+    .addScaledVector(FEATURE_UP, h / 2 + f - 0.14)
+    .addScaledVector(FEATURE_NORMAL, 0.08);
+  return true;
+}
+
 function Rooms({ onReady }) {
   const gltf = useLoader(GLTFLoader, MODEL_URL, withMeshopt);
   const gl = useThree((s) => s.gl);
@@ -210,6 +316,8 @@ function Rooms({ onReady }) {
     let cancelled = false;
     (async () => {
       store.setPrep(0.05);
+      // (the work the visitor came from, before anything is compiled or uploaded)
+      if (!(await hangFeatured(gltf.scene, store.featured, () => cancelled))) return;
       const compiled = gl.compileAsync(gltf.scene, camera, root);
       const textures = texturesOf(gltf.scene);
       const total = textures.length;
