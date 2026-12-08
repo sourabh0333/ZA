@@ -7,8 +7,11 @@ import styles from "./showroom.module.css";
 // wall through their phone's camera (augmented reality), with no app: Google's
 // <model-viewer> hands the model (public/ar/<id>.glb, made by
 // scene/tools/ar-models.mjs) to the phone's own viewer: Scene Viewer or WebXR
-// on Android, Quick Look on an iPhone (which it converts the model for), each
-// placing it flat on a wall. On a computer the same model turns in 3D here,
+// on Android, Quick Look on an iPhone, each placing it flat on a wall. iPhones
+// get their own copy, made ahead (public/ar/<id>.usdz, scene/tools/ar-usdz.mjs):
+// left to convert the model on the phone after the tap, model-viewer often
+// lost Safari's permission to open Quick Look (nothing happened), and its
+// conversion has no wall anchoring (the work lay on the floor). On a computer the same model turns in 3D here,
 // with a QR code to open this view on a phone.
 //
 // Why it may not open on a phone, and what this view does about each:
@@ -151,6 +154,7 @@ export default function ArView({ work, onPhoto }) {
           ref={viewerRef}
           class={styles.arViewer}
           src={`/ar/${work.id}.glb`}
+          ios-src={`/ar/${work.id}.usdz`}
           poster={work.image}
           alt={`${work.title}, by ${work.artist}, framed`}
           ar=""

@@ -327,6 +327,7 @@ catalogue, one per work:
 
 ```bash
 node scene/tools/ar-models.mjs [id ...]   # writes public/ar/<id>.glb
+node scene/tools/ar-usdz.mjs [id ...]     # and the iPhone copies, public/ar/<id>.usdz (Playwright)
 ```
 
 (run it again after the catalogue changes). Each is a plain glTF of the
