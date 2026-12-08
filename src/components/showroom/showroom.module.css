@@ -503,6 +503,103 @@
   overflow-y: auto;
 }
 
+/* the camera view any phone can open (CameraWall.jsx): the live camera
+   filling the screen, the framed work over it to drag and pinch */
+.cam {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.camVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camWork {
+  position: absolute;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: #3a2416;
+  background: #3a2416;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+  touch-action: none;
+  cursor: grab;
+}
+
+.camWork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.camStatus,
+.camError {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: min(320px, calc(100% - 48px));
+  text-align: center;
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.camError {
+  padding: 18px 20px;
+  background: rgb(20 17 14 / 0.9);
+  border-radius: 10px;
+}
+
+.camBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0));
+  color: var(--paper);
+}
+
+.camHint {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.camHint span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(244 239 231 / 0.7);
+}
+
+.camClose {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+}
+
 .ar {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
