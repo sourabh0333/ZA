@@ -17,6 +17,12 @@ const nextConfig = {
         source: "/gallery/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=0, no-transform" }],
       },
+      // iPhones open an AR model only when it comes as what it is (Quick Look
+      // refuses a generic download)
+      {
+        source: "/ar/:id.usdz",
+        headers: [{ key: "Content-Type", value: "model/vnd.usdz+zip" }],
+      },
     ];
   },
 };
