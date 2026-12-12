@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
+import { formatPrice } from "./studio";
+import gallery from "../gallery/gallery.module.css";
 import styles from "./showroom.module.css";
 
 // The camera view any phone can open: the phone's own camera, live, in the
@@ -64,6 +66,8 @@ function direction(st, x, y) {
 }
 
 export default function CameraWall({ work, motion, onClose }) {
+  const labelRef = useRef(null);
+  const barRef = useRef(null);
   const videoRef = useRef(null);
   const workRef = useRef(null);
   const arrowRef = useRef(null);
@@ -179,6 +183,18 @@ export default function CameraWall({ work, motion, onClose }) {
       // every wobble of the sensor even while the phone was held straight)
       el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0)`;
       el.style.visibility = out ? "hidden" : "visible";
+      // its wall label, as the Home view's: under the work, or over it where the
+      // tools at the foot leave no room, kept on the screen
+      const label = labelRef.current;
+      if (label) {
+        const lw = label.offsetWidth;
+        const lh = label.offsetHeight;
+        const foot = H - (barRef.current?.offsetHeight ?? 0) - 12;
+        let ly = y + h / 2 + 12;
+        if (ly + lh > foot) ly = y - h / 2 - 12 - lh;
+        const lx = MathUtils.clamp(x - w / 2, 12, Math.max(12, W - lw - 12));
+        label.style.transform = `translate3d(${lx}px, ${MathUtils.clamp(ly, 12, Math.max(12, foot - lh))}px, 0)`;
+      }
       if (arrowRef.current) arrowRef.current.style.transform = `translate(-50%, -50%) rotate(${toward}rad)`;
       if (out !== st.away) {
         st.away = out;
@@ -255,6 +271,15 @@ export default function CameraWall({ work, motion, onClose }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={work.image} alt="" draggable={false} />
       </div>
+      {/* the work's details, as on its wall label in the Home view */}
+      <aside ref={labelRef} className={`${gallery.artLabel} ${styles.camLabel}`} data-visible={live && !away}>
+        <p className={gallery.artLabelTitle}>{work.title}</p>
+        <p className={gallery.artLabelArtist}>{work.artist}</p>
+        <p className={gallery.artLabelMeta}>
+          {[work.medium, `${work.width} × ${work.height} cm`].filter(Boolean).join(" · ")}
+        </p>
+        {work.price > 0 && <p className={styles.labelPrice}>{work.inStock === false ? "Sold" : formatPrice(work)}</p>}
+      </aside>
       {live && away && (
         <span ref={arrowRef} className={styles.camArrow} aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -269,7 +294,7 @@ export default function CameraWall({ work, motion, onClose }) {
         </div>
       )}
 
-      <div className={styles.camBar}>
+      <div ref={barRef} className={styles.camBar}>
         {live && (
           <div className={styles.camTools}>
             <div className={styles.camSize}>

@@ -328,7 +328,14 @@ side), with no app: Google's
 `<model-viewer>` hands the model to the phone's own viewer (Google's Scene
 Viewer first on Android, as it opens on the most phones, then the browser's
 WebXR if that will not start; Quick Look on an iPhone, which it converts the
-model for), placing it on a wall (`ar-placement="wall"`). Where a phone cannot
+model for), placing it on a wall (`ar-placement="wall"`). The work's details go with it where
+each viewer allows: Scene Viewer shows its title, artist and price and a
+button back to the work's page (`title` and `link` on the model's address);
+Quick Look a banner with the same and a "View product" button (the iPhone
+model's address fragment: `checkoutTitle`, `checkoutSubtitle`, `price`,
+`callToAction`); the browser's own AR (WebXR) a label over the camera; and
+the in-page camera view (`CameraWall.jsx`) the Home view's wall label, under
+the work, following it. Where a phone cannot
 (Firefox, an app's built-in browser such as Instagram's or WhatsApp's, a phone
 without Google Play Services for AR), the view says why and what to do (open
 the page in Chrome or Safari, with the link to copy) and offers a photo of the

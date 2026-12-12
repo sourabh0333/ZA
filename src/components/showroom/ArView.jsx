@@ -87,7 +87,32 @@ function device() {
 // the browser's own (WebXR) if that will not start, Quick Look on an iPhone
 const MODES = "scene-viewer webxr quick-look";
 
-export default function ArView({ work, onPhoto }) {
+// The work's details where the phone's own AR viewer can show them: Google's
+// (Scene Viewer: a title, and a button to a page, from the model's address) and
+// Apple's (Quick Look: a banner of title, subtitle and price with a button,
+// from the address's fragment, percent-encoded); in the browser's own AR
+// (WebXR) a label over the camera (the card inside <model-viewer>, which it
+// keeps in view in AR).
+function arAddresses(work) {
+  const price = work.price > 0 ? (work.inStock === false ? "Sold" : formatPrice(work)) : "";
+  const size = `${work.width} × ${work.height} cm`;
+  const google = new URLSearchParams({ title: [work.title, work.artist, price].filter(Boolean).join(" · "), link: `/products/${work.id}` });
+  const e = encodeURIComponent;
+  const apple = [
+    `callToAction=${e("View product")}`,
+    `checkoutTitle=${e(work.title)}`,
+    `checkoutSubtitle=${e([work.artist, work.medium, size].filter(Boolean).join(" · "))}`,
+    ...(price ? [`price=${e(price)}`] : []),
+  ].join("&");
+  return { glb: `/ar/${work.id}.glb?${google}`, usdz: `/ar/${work.id}.usdz#${apple}`, price, size };
+}
+
+export default function ArView({ work, onPhoto, onProduct }) {
+  const [ar] = useState(() => arAddresses(work));
+  const onProductRef = useRef(onProduct);
+  useEffect(() => {
+    onProductRef.current = onProduct;
+  });
   const viewerRef = useRef(null);
   const [dev] = useState(device);
   // "loading" the 3D view; then: this device can place it on a wall ("ar"), a
@@ -132,9 +157,12 @@ export default function ArView({ work, onPhoto }) {
         setTrouble("retry");
       } else setTrouble("failed");
     };
+    // (the "View product" button on the iPhone's banner: back to the work's page)
+    const onBanner = () => onProductRef.current?.();
     el.addEventListener("load", settle);
     el.addEventListener("error", settle);
     el.addEventListener("ar-status", onAr);
+    el.addEventListener("quick-look-button-tapped", onBanner);
     // (the script blocked, by a network or an ad blocker: still say what to do)
     loadModelViewer().catch(() => !gone && setStatus(dev.phone ? "phone" : "desktop"));
     return () => {
@@ -142,6 +170,7 @@ export default function ArView({ work, onPhoto }) {
       el.removeEventListener("load", settle);
       el.removeEventListener("error", settle);
       el.removeEventListener("ar-status", onAr);
+      el.removeEventListener("quick-look-button-tapped", onBanner);
     };
   }, [dev]);
 
@@ -189,8 +218,8 @@ export default function ArView({ work, onPhoto }) {
         <model-viewer
           ref={viewerRef}
           class={styles.arViewer}
-          src={`/ar/${work.id}.glb`}
-          ios-src={`/ar/${work.id}.usdz`}
+          src={ar.glb}
+          ios-src={ar.usdz}
           poster={work.image}
           alt={`${work.title}, by ${work.artist}, framed`}
           ar=""
@@ -211,6 +240,13 @@ export default function ArView({ work, onPhoto }) {
         >
           {/* (model-viewer has its own button; this view has a better one beside it) */}
           <span slot="ar-button" hidden />
+          {/* the work's details over the camera in the browser's own AR, as its wall label in the Home view */}
+          <aside className={styles.arXrLabel}>
+            <p className={styles.arXrTitle}>{work.title}</p>
+            <p className={styles.arXrArtist}>{work.artist}</p>
+            <p className={styles.arXrMeta}>{[work.medium, ar.size].filter(Boolean).join(" · ")}</p>
+            {ar.price && <p className={styles.labelPrice}>{ar.price}</p>}
+          </aside>
         </model-viewer>
         {status === "loading" && <p className={styles.arLoading}>Preparing the 3D view&hellip;</p>}
         <p className={styles.arSize}>
