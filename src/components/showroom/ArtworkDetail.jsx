@@ -2,71 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
-import ArView from "./ArView";
-import { workMeta } from "./Collection";
-import ShowroomTour, { warmShowroom } from "./ShowroomTour";
-import { WORKS } from "./studio";
-import WallStudio from "./WallStudio";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { ItemPrice, workMeta } from "./Collection";
+import { formatPrice, WORKS } from "./studio";
+import { markOpened, VIEW_IDS, viewHref, VIEWS, warmShowroom } from "./views";
 import styles from "./showroom.module.css";
-
-// Which view of the work is open, in a pop-up over its page: none, "home"
-// (a tour of a home), "wall" (Design your wall) or "ar" (on the visitor's own
-// wall through their phone's camera). It lives in the page's address
-// (?view=home), so the back button closes it and a shared link (or the AR
-// view's QR code) opens it.
-const VIEW_EVENT = "za:view";
-const VIEWS = ["home", "wall", "ar"];
-const subscribeView = (fn) => {
-  window.addEventListener("popstate", fn);
-  window.addEventListener(VIEW_EVENT, fn);
-  return () => {
-    window.removeEventListener("popstate", fn);
-    window.removeEventListener(VIEW_EVENT, fn);
-  };
-};
-const getView = () => {
-  const v = new URLSearchParams(window.location.search).get("view");
-  return VIEWS.includes(v) ? v : "";
-};
-
-// small line icons for the ways to see a work
-function HomeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M3.5 10.5 12 4l8.5 6.5" />
-      <path d="M5.5 9v10.5h13V9" />
-      <path d="M10 19.5v-5h4v5" />
-    </svg>
-  );
-}
-
-function WallIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <rect x="6" y="5" width="12" height="10" />
-      <path d="m8.5 12.5 2.5-3 2 2 1.5-1.5 1.5 2.5" />
-      <path d="M3 19.5h18M12 2.5V5" />
-    </svg>
-  );
-}
-
-function ArIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M3.5 8V4.5H7M17 4.5h3.5V8M20.5 16v3.5H17M7 19.5H3.5V16" />
-      <rect x="8" y="8" width="8" height="8" />
-      <path d="m9.5 14 2-2.5 1.5 1.5 1-1 1 2" />
-    </svg>
-  );
-}
-
-const BUTTONS = [
-  { id: "home", label: "View in a home", short: "In a home", tiny: "Home", note: "Walk a home hung with the collection", icon: <HomeIcon /> },
-  { id: "ar", label: "View in your room", short: "In your room", tiny: "AR", note: "On your own wall, through your phone's camera", icon: <ArIcon /> },
-  { id: "wall", label: "Design your wall", short: "Your wall", tiny: "Wall", note: "Your colour, your frame, true size", icon: <WallIcon /> },
-];
 
 /** An artist's initials, for the badge beside their name. */
 const initials = (name) =>
@@ -77,116 +18,20 @@ const initials = (name) =>
     .map((w) => w[0].toUpperCase())
     .join("");
 
-/**
- * The pop-up a view opens in: the work's name and the views as tabs along
- * its top, a close button; Escape, the dimmed page round it and the back
- * button close it too. The page behind stays where it was.
- */
-function ViewModal({ work, view, onShow, onClose }) {
-  const closeRef = useRef(null);
-  const label = BUTTONS.find((b) => b.id === view)?.label;
-
-  // the page behind holds still; Escape closes; focus starts on the close button
-  useEffect(() => {
-    const root = document.documentElement;
-    const before = root.style.overflow;
-    root.style.overflow = "hidden";
-    const opener = document.activeElement;
-    closeRef.current?.focus();
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      root.style.overflow = before;
-      window.removeEventListener("keydown", onKey);
-      opener?.focus?.();
-    };
-  }, [onClose]);
-
-  return createPortal(
-    <div className={styles.modal} role="dialog" aria-modal="true" aria-label={`${work.title}: ${label}`}>
-      <div className={styles.modalBackdrop} onClick={onClose} aria-hidden="true" />
-      <div className={styles.modalPanel}>
-        <div className={styles.modalBar}>
-          <div className={styles.modalWork}>
-            <span className={styles.modalThumb}>
-              <Image src={work.image} alt="" fill sizes="36px" />
-            </span>
-            <span className={styles.modalTitle}>
-              <strong>{work.title}</strong>
-              <span>{work.artist}</span>
-            </span>
-          </div>
-          <div className={styles.viewTabs}>
-            {BUTTONS.map((b, i) => (
-              <button key={b.id} type="button" className={styles.viewTab} aria-pressed={view === b.id} aria-label={b.label} onClick={() => onShow(b.id)}>
-                <span className={styles.viewTabNumber}>0{i + 1}</span>
-                <span className={styles.viewTabLong}>{b.short}</span>
-                <span className={styles.viewTabShort}>{b.tiny}</span>
-              </button>
-            ))}
-          </div>
-          <button ref={closeRef} type="button" className={styles.modalClose} onClick={onClose} aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div className={styles.modalBody} data-view={view}>
-          {view === "home" ? <ShowroomTour work={work} /> : view === "ar" ? <ArView work={work} onPhoto={() => onShow("wall")} /> : <WallStudio art={work.id} />}
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
 /** An artwork's page: the work and its details, three ways to see it, and more of the collection. */
 export default function ArtworkDetail({ id }) {
   const work = WORKS.find((w) => w.id === id);
-  const view = useSyncExternalStore(subscribeView, getView, () => "");
+  const router = useRouter();
 
-  // On a computer, the walk through a home starts downloading once the page has
-  // settled, so it opens ready; on a phone (data plans) only when asked for
+  // A link from before the views had pages of their own (?view=home, as a
+  // shared link or an old QR code): on to that view's page, keeping the rest
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches || navigator.connection?.saveData) return undefined;
-    const later = setTimeout(warmShowroom, 2500);
-    return () => clearTimeout(later);
-  }, []);
-  // a view opened from the work's page (one history entry), rather than arrived at by a link
-  const pushed = useRef(false);
-
-  const show = (next) => {
-    if (next === view) return;
     const q = new URLSearchParams(window.location.search);
-    q.set("view", next);
-    const url = `${window.location.pathname}?${q}`;
-    if (view) {
-      // switching views is one step: Back still closes the pop-up
-      window.history.replaceState(null, "", url);
-    } else {
-      pushed.current = true;
-      window.history.pushState(null, "", url);
-    }
-    window.dispatchEvent(new Event(VIEW_EVENT));
-  };
-
-  const closeNow = () => {
-    if (pushed.current) {
-      pushed.current = false;
-      window.history.back();
-      return;
-    }
-    const q = new URLSearchParams(window.location.search);
-    for (const key of ["view", "wall", "art", "frame", "mount"]) q.delete(key);
-    window.history.replaceState(null, "", `${window.location.pathname}${q.size ? `?${q}` : ""}`);
-    window.dispatchEvent(new Event(VIEW_EVENT));
-  };
-  // (a stable callback, so the pop-up sets up its keys and focus once)
-  const latestClose = useRef(closeNow);
-  useEffect(() => {
-    latestClose.current = closeNow;
-  });
-  const [close] = useState(() => () => latestClose.current());
+    const v = q.get("view");
+    if (!VIEW_IDS.includes(v)) return;
+    q.delete("view");
+    router.replace(`${viewHref(id, v)}${q.size ? `?${q}` : ""}`);
+  }, [id, router]);
 
   const more = WORKS.filter((w) => w.id !== id && w.artist === work.artist)
     .concat(WORKS.filter((w) => w.id !== id && w.artist !== work.artist))
@@ -194,7 +39,6 @@ export default function ArtworkDetail({ id }) {
 
   return (
     <>
-      {view && <ViewModal work={work} view={view} onShow={show} onClose={close} />}
       <section className={styles.detail} aria-labelledby="artwork-title">
         <nav className={styles.crumbs} aria-label="Breadcrumb">
           <Link href="/products">The collection</Link>
@@ -233,6 +77,15 @@ export default function ArtworkDetail({ id }) {
               <h1 id="artwork-title" className={styles.detailTitle}>
                 {work.title}
               </h1>
+              {/* its price as zigguratss.com sells it */}
+              {work.price > 0 && (
+                <p className={styles.detailPrice}>
+                  <span className={styles.detailPriceValue}>{formatPrice(work)}</span>
+                  <span className={styles.detailPriceNote}>
+                    {work.inStock === false ? "Sold" : "Original · in stock"}
+                  </span>
+                </p>
+              )}
             </header>
 
             <dl className={styles.specs}>
@@ -263,12 +116,13 @@ export default function ArtworkDetail({ id }) {
             <div className={styles.expBlock}>
               <p className={styles.expHeading}>Experience this work</p>
               <div className={styles.experiences}>
-                {BUTTONS.map((b) => (
-                  <button
+                {/* each view opens on a page of its own (ArtworkView.jsx), as a pop-up over the work */}
+                {VIEWS.map((b) => (
+                  <Link
                     key={b.id}
-                    type="button"
+                    href={viewHref(id, b.id)}
                     className={styles.exp}
-                    onClick={() => show(b.id)}
+                    onClick={() => markOpened(id)}
                     // (the walk starts loading as the pointer or a finger comes to it)
                     onPointerEnter={b.id === "home" ? warmShowroom : undefined}
                     onFocus={b.id === "home" ? warmShowroom : undefined}
@@ -282,7 +136,7 @@ export default function ArtworkDetail({ id }) {
                     <span className={styles.expArrow} aria-hidden="true">
                       &rarr;
                     </span>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -305,6 +159,7 @@ export default function ArtworkDetail({ id }) {
                 <p className={styles.itemTitle}>{w.title}</p>
                 <p className={styles.itemArtist}>{w.artist}</p>
                 <p className={styles.itemMeta}>{workMeta(w)}</p>
+                <ItemPrice work={w} />
               </Link>
             </li>
           ))}

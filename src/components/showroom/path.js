@@ -1,17 +1,43 @@
-import { CatmullRomCurve3, Vector3 } from "three";
+import { CatmullRomCurve3, MathUtils, Vector3 } from "three";
 import { monotone } from "../gallery/path";
 import pathData from "./data/path.json";
 
 // The showroom's walk (scene/build_showroom.py writes it): the same curves as
-// the gallery's, so the browser follows exactly the path the Blender previews
-// were rendered from.
+// the gallery's. Each work's own stop is then framed as the home page's
+// (scene/build_scene.py art_view): the camera square on to the work, at eye
+// height on its centre line, just far enough back that the work and its frame
+// fill about half the view (frameWork; Scene.jsx frames the visitor's work
+// again when it hangs it at its own size).
 
 const remap = monotone(
   pathData.keys.map((k) => k.p),
   pathData.keys.map((_, i) => i / (pathData.keys.length - 1)),
 );
-const positions = new CatmullRomCurve3(pathData.keys.map((k) => new Vector3(...k.pos)), false, "centripetal");
-const targets = new CatmullRomCurve3(pathData.keys.map((k) => new Vector3(...k.target)), false, "centripetal");
+const keys = pathData.keys.map((k) => ({ ...k }));
+let positions = null;
+let targets = null;
+function buildCurves() {
+  positions = new CatmullRomCurve3(keys.map((k) => new Vector3(...k.pos)), false, "centripetal");
+  targets = new CatmullRomCurve3(keys.map((k) => new Vector3(...k.target)), false, "centripetal");
+}
+
+const EYE = 1.55;
+const HALF_V = MathUtils.degToRad(pathData.fov / 2);
+const HALF_H = MathUtils.degToRad(31); // half the width of view the walk is composed for (a 4:3 screen)
+const MARGIN = 1.85; // the work fills about half the view, with wall round it
+
+/** Frames a work's stop for its framed size [width, height] in metres. */
+export function frameWork(id, [w, h]) {
+  const work = pathData.products.find((x) => x.id === id);
+  const i = work ? keys.findIndex((k) => k.p === work.at) : -1;
+  if (i < 0) return;
+  const d = Math.max((h * MARGIN) / 2 / Math.tan(HALF_V), (w * MARGIN) / 2 / Math.tan(HALF_H));
+  const [cx, cy, cz] = work.centre;
+  const [nx, , nz] = work.normal;
+  keys[i] = { p: work.at, pos: [cx + nx * d, EYE, cz + nz * d], target: [cx, cy, cz] };
+  buildCurves();
+}
+for (const w of pathData.products) frameWork(w.id, w.frameSize);
 
 export const FOV = pathData.fov;
 export const WALK = pathData.walk; // the walk's length; the hero's scroll height scales with it

@@ -231,8 +231,12 @@ to the roof, its height following each leg. A figure the camera passes through
 ## The showroom (the products page)
 
 The products page (`src/app/products`) lists the catalogue's works; each opens
-its own page (`products/[id]`), with three ways to see it. Each opens in a
-pop-up over the work's page, with the views as tabs along its top: "View in a
+its own page (`products/[id]`), with three ways to see it. Each is a page of
+its own too (`products/[id]/[view]`: `/home`, `/ar`, `/wall`;
+`ArtworkView.jsx`), so only that view loads, never the work's page with it.
+It looks like a pop-up over the work (the work blurred behind it), with the
+views as tabs along its top and a close button back to the work's page (an
+old `?view=` link goes on to the view's page): "View in a
 home" is a tour of a home a stop at a time (`ShowroomTour.jsx`: its buttons,
 the wheel, a swipe or the arrow keys), built by the same scripts as the
 gallery and set to it with
@@ -275,7 +279,10 @@ below) at its true size, framed: each wall has a space for a framed work
 (`SLOTS`) and hangs the work that fills it best, its image cropped evenly to
 the listed size, never stretched. Sizes everywhere on the site are the
 catalogue's listed ones (`studio.js` `trueSize`, which `ar-models.mjs` and the
-build follow): its two numbers, the image saying which way round. As the walk
+build follow): its two numbers, the image saying which way round. Each work's stop is framed
+as the home page's: the camera square on to it, at eye height, just far
+enough back that it fills about half the view (`path.js` `frameWork`, which
+also frames a work hung over the fire at its own size). As the walk
 arrives at a work, its wall label shows beside it, as the home page's
 (`src/components/gallery/labels.js`, shared): title, artist, medium and size
 (`path.json` `products`). People are at home in it: the gallery's own figures
@@ -285,7 +292,7 @@ at the dining table, two by the kitchen island, a couple by the sitting
 room's window, one strolling on the terrace) and fetched once the walk is
 showing, so they never hold it up.
 
-While the walk prepares, the pop-up shows its first view as a still
+While the walk prepares, its page shows its first view as a still
 (`src/components/showroom/poster.webp`, captured from the running site with
 `ZA_SCENE=showroom node scene/tools/poster.mjs`, from the page of the work
 over the living room's fire, where the walk opens for any work the home does
@@ -300,15 +307,21 @@ large as the chimney breast allows (`Scene.jsx` `hangFeatured`, `path.js`
 
 "Design your wall" (`src/components/showroom/WallStudio.jsx`) opens with the
 page's work on the wall, and lets a visitor paint it, hang any catalogue work at its real size
-and choose its frame and mount. Its preview (`WallScene.jsx`) borrows the
-living room's sideboard, books, vase, lamp, plant and floor from the
-showroom's model and builds the wall, frames and lighting live, so it adds
-nothing to download. The choices live in the page's address
+and choose its frame and mount. Its preview (`WallScene.jsx`) is a corner of
+one of three rooms of a home (`SETTINGS` in `studio.js`, `?room=`), each its
+own back wall and furniture: the living room (painted plaster over a walnut
+sideboard and lamp), the bedroom (a panelled wall in the paint, mouldings a
+shade lighter, over the bed with its headboard, bedside tables and lamps) and
+the dining room (exposed brick, drawn in the browser, over the table for six).
+Round each, side walls in the chosen paint over a plaster's soft mottling and
+relief, white skirting and cornice, a window with sheer curtains and daylight,
+an oak door, downlights. The furniture is the showroom model's own, moved to
+stand against the wall, so the preview adds nothing to download. The choices live in the page's address
 (`?wall=sage&art=z1672&frame=walnut&mount=slim`), so a design can be shared.
 On a photo of the visitor's own wall (`PhotoWall.jsx`), they set how wide the
 wall in the photo is, and the work is drawn at its true size against it.
 
-"View in your room" (`src/components/showroom/ArView.jsx`, `?view=ar`) puts
+"View in your room" (`src/components/showroom/ArView.jsx`, `/products/<id>/ar`) puts
 the work on the visitor's own wall through their phone's camera, at its true
 size in a slim walnut frame (no mount, as a canvas is hung: 2.5 cm larger each
 side), with no app: Google's
@@ -343,7 +356,11 @@ reads the site's category listings (each card carries the title, image and size
 as data attributes beside the artist's link; the medium is in the page's path)
 and writes up to n works (80 by default) to
 `src/components/gallery/data/catalogue.json`, their images resized to 1024 px
-WebP in `public/gallery/art/`. Once the gallery is showing,
+WebP in `public/gallery/art/`. `node scene/tools/fetch-prices.mjs` then reads
+each work's price from its own page, the one shown to a buyer beside "Add to
+cart" (in rupees; the page's search-engine data can differ), and whether it is
+in stock, into the catalogue (`price`, `inStock`, `priceChecked`): the products
+pages show them. Run it again whenever prices may have changed. Once the gallery is showing,
 `src/components/gallery/hanging.js` hangs a work of about its proportions
 (cropped to fill) in every frame, a new order each visit, skipping frames in
 view; then every 15 seconds three frames out of view (or further than 14 m)

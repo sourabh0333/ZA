@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import PhotoWall, { WALL_CM } from "./PhotoWall";
-import { DEFAULT, FRAMES, fromSearch, MOUNTS, PAINTS, toSearch, wallHex, wallName, WORKS } from "./studio";
+import { DEFAULT, formatPrice, FRAMES, fromSearch, MOUNTS, PAINTS, SETTINGS, toSearch, wallHex, wallName, WORKS } from "./studio";
 import styles from "./showroom.module.css";
 
 const WallScene = dynamic(() => import("./WallScene"), { ssr: false });
@@ -108,6 +108,7 @@ export default function WallStudio({ art }) {
   const work = WORKS.find((w) => w.id === design.art) ?? WORKS[0];
   const frame = FRAMES.find((f) => f.id === design.frame) ?? FRAMES[0];
   const mount = MOUNTS.find((m) => m.id === design.mount) ?? MOUNTS[0];
+  const setting = SETTINGS.find((x) => x.id === design.room) ?? SETTINGS[0];
   const shown = WORKS.filter((w) => shape === "all" || w.shape === shape);
   const custom = design.wall.startsWith("#");
 
@@ -165,9 +166,31 @@ export default function WallStudio({ art }) {
         </div>
 
         <div className={styles.panel}>
+          {/* first, which room of a home: each its own wall and furniture */}
+          <fieldset className={styles.step} disabled={Boolean(photo)}>
+            <legend className={styles.stepLabel}>
+              <span>01</span> Room <em>{photo ? "Your photo" : setting.name}</em>
+            </legend>
+            <div className={styles.wallStyles} data-disabled={Boolean(photo)}>
+              {SETTINGS.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  className={styles.framePick}
+                  aria-pressed={design.room === x.id}
+                  onClick={() => set({ room: x.id })}
+                  title={x.note}
+                >
+                  <span className={styles.roomIcon} data-room={x.id} style={{ "--swatch": wallHex(design.wall) }} aria-hidden="true" />
+                  {x.name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <fieldset className={styles.step}>
             <legend className={styles.stepLabel}>
-              <span>01</span> Your wall <em>{photo ? "Your photo" : wallName(design.wall)}</em>
+              <span>02</span> Your wall <em>{photo ? "Your photo" : wallName(design.wall)}</em>
             </legend>
             {/* (the paints are for the room: with a photo, its own wall shows) */}
             <div className={styles.swatches} data-disabled={Boolean(photo)}>
@@ -219,7 +242,7 @@ export default function WallStudio({ art }) {
 
           <fieldset className={styles.step}>
             <legend className={styles.stepLabel}>
-              <span>02</span> Artwork <em>{work.title}</em>
+              <span>03</span> Artwork <em>{work.title}</em>
             </legend>
             <div className={styles.chips} role="group" aria-label="Show">
               {SHAPES.map((s) => (
@@ -248,7 +271,7 @@ export default function WallStudio({ art }) {
 
           <fieldset className={styles.step}>
             <legend className={styles.stepLabel}>
-              <span>03</span> Frame <em>{frame.name}</em>
+              <span>04</span> Frame <em>{frame.name}</em>
             </legend>
             <div className={styles.frames}>
               {FRAMES.map((f) => (
@@ -288,13 +311,23 @@ export default function WallStudio({ art }) {
             <div className={styles.summaryText}>
               <p className={styles.summaryTitle}>{work.title}</p>
               <p className={styles.summaryArtist}>{work.artist}</p>
+              {work.price > 0 && (
+                <p className={styles.summaryPrice}>
+                  {work.inStock === false ? "Sold" : formatPrice(work)}
+                  <span>the artwork</span>
+                </p>
+              )}
               <p className={styles.summaryMeta}>
                 {work.width} &times; {work.height} cm &middot; {work.medium}
               </p>
               <p className={styles.summaryMeta}>
                 {frame.name}
                 {design.frame !== "none" && mount.width > 0 ? `, ${mount.name.toLowerCase()} mount` : ""} &middot;{" "}
-                {photo ? "on your own wall" : `${wallName(design.wall)} wall`}
+                {photo
+                  ? "on your own wall"
+                  : setting.wall === "brick"
+                    ? `${setting.name.toLowerCase()}, brick wall, ${wallName(design.wall)} sides`
+                    : `${setting.name.toLowerCase()}, ${wallName(design.wall)}${setting.wall === "panel" ? " panelled" : ""} wall`}
               </p>
             </div>
             <div className={styles.summaryActions}>

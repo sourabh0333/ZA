@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatPrice } from "./studio";
 import styles from "./showroom.module.css";
 
 // "View in your room": the work at its true size, framed, on the visitor's own
@@ -157,12 +158,14 @@ export default function ArView({ work, onPhoto }) {
           ar-modes={modes}
           ar-placement="wall"
           ar-scale="fixed"
-          camera-controls=""
+          // straight on and level, as it will hang; on a phone it stays so (a
+          // finger's drag scrolls the page), on a computer it turns a little
+          camera-controls={dev.phone ? undefined : ""}
           touch-action="pan-y"
           interaction-prompt="none"
-          camera-orbit="-18deg 82deg auto"
-          min-camera-orbit="-60deg 55deg auto"
-          max-camera-orbit="60deg 110deg auto"
+          camera-orbit="0deg 90deg auto"
+          min-camera-orbit="-25deg 80deg auto"
+          max-camera-orbit="25deg 100deg auto"
           shadow-intensity="0.6"
           exposure="1.05"
           environment-image="neutral"
@@ -183,6 +186,12 @@ export default function ArView({ work, onPhoto }) {
           Through your phone&rsquo;s camera, the work hangs on your wall at its true size, {work.width} &times; {work.height} cm, in a slim walnut
           frame. No app to install.
         </p>
+        {work.price > 0 && (
+          <p className={styles.detailPrice}>
+            <span className={styles.detailPriceValue}>{formatPrice(work)}</span>
+            <span className={styles.detailPriceNote}>{work.inStock === false ? "Sold" : "Original · in stock"}</span>
+          </p>
+        )}
 
         {status === "ar" && (
           <button type="button" className={styles.arButton} onClick={start}>

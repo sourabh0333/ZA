@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { WORKS } from "./studio";
+import { formatPrice, WORKS } from "./studio";
 import styles from "./showroom.module.css";
 
 const SHAPES = [
@@ -15,6 +15,12 @@ const SHAPES = [
 
 /** A work's medium and real size, as its card and its page give them. */
 export const workMeta = (w) => [w.medium, `${w.width} × ${w.height} cm`].filter(Boolean).join(" · ");
+
+/** A work's price on its card, as zigguratss.com sells it (or that it has sold). */
+export function ItemPrice({ work }) {
+  if (!work.price) return null;
+  return <p className={styles.itemPrice}>{work.inStock === false ? "Sold" : formatPrice(work)}</p>;
+}
 
 /** The products page: every work in the Zigguratss catalogue, each opening its own page. */
 export default function Collection() {
@@ -51,6 +57,7 @@ export default function Collection() {
               <p className={styles.itemTitle}>{w.title}</p>
               <p className={styles.itemArtist}>{w.artist}</p>
               <p className={styles.itemMeta}>{workMeta(w)}</p>
+              <ItemPrice work={w} />
             </Link>
           </li>
         ))}

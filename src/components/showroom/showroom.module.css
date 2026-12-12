@@ -245,6 +245,29 @@
   overflow-wrap: anywhere;
 }
 
+/* the price under the title */
+.detailPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: 16px;
+}
+
+.detailPriceValue {
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: #d8b46a;
+}
+
+.detailPriceNote {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(244 239 231 / 0.55);
+}
+
 /* the details as a table: labels in one column, values in the next */
 .specs {
   display: grid;
@@ -391,6 +414,19 @@
   }
 }
 
+/* on a view's own page: the work behind the pop-up, blurred and dimmed, as
+   if its page were there */
+.viewBehind {
+  position: absolute;
+  inset: -40px;
+  overflow: hidden;
+  filter: blur(36px) brightness(0.45) saturate(1.1);
+}
+
+.viewBehind img {
+  object-fit: cover;
+}
+
 .modalBackdrop {
   position: absolute;
   inset: 0;
@@ -463,6 +499,22 @@
   white-space: nowrap;
   font-size: 11px;
   color: rgb(244 239 231 / 0.6);
+}
+
+/* under the work's name: its artist and price (on a phone, the price alone) */
+.modalSub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.modalPrice {
+  flex: none;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: #d8b46a;
 }
 
 .modalClose {
@@ -757,6 +809,7 @@
   border-color: rgb(244 239 231 / 0.6);
 }
 
+.viewTab[aria-current="page"],
 .viewTab[aria-pressed="true"] {
   color: var(--ink);
   background: var(--paper);
@@ -775,6 +828,7 @@
   color: var(--sand);
 }
 
+.viewTab[aria-current="page"] .viewTabNumber,
 .viewTab[aria-pressed="true"] .viewTabNumber {
   color: #7a6446;
 }
@@ -1011,7 +1065,7 @@
   }
 
   .modalThumb,
-  .modalTitle span,
+  .modalSub > span,
   .viewTabNumber,
   .viewTabLong {
     display: none;
@@ -1212,6 +1266,22 @@
   margin-top: 6px;
   font-size: 11.5px;
   color: rgb(244 239 231 / 0.5);
+}
+
+/* a work's price on its wall label in the walk, under its details */
+.labelPrice {
+  margin-top: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #d8b46a;
+}
+
+/* a work's price, as zigguratss.com sells it */
+.itemPrice {
+  margin-top: 6px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #d8b46a;
 }
 
 .itemLink {
@@ -1637,6 +1707,64 @@
   border-style: ridge;
 }
 
+/* the wall's style: three cards, each a small picture of the wall */
+.wallStyles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.wallStyles[data-disabled="true"] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* each room's card: a small picture of its wall and what stands against it */
+.roomIcon {
+  position: relative;
+  width: 46px;
+  height: 34px;
+  background-color: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15), 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+.roomIcon::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  height: 7px;
+  background: #4e3424;
+}
+
+/* the bedroom: panelling, and a bed with white linen */
+.roomIcon[data-room="bedroom"] {
+  outline: 1px solid rgb(0 0 0 / 0.2);
+  outline-offset: -5px;
+}
+
+.roomIcon[data-room="bedroom"]::after {
+  left: 6px;
+  right: 6px;
+  height: 9px;
+  background: linear-gradient(#f1eee8 0 55%, #5a3c2a 55%);
+}
+
+/* the dining room: brick, and a table */
+.roomIcon[data-room="dining"] {
+  background:
+    repeating-linear-gradient(0deg, #b9b1a4 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, #b9b1a4 0 1px, transparent 1px 9px),
+    #8e4b37;
+}
+
+.roomIcon[data-room="dining"]::after {
+  height: 3px;
+  bottom: 9px;
+}
+
 .summary {
   display: grid;
   grid-template-columns: 72px 1fr;
@@ -1667,6 +1795,23 @@
   margin-top: 2px;
   font-size: 12.5px;
   color: rgb(244 239 231 / 0.75);
+}
+
+.summaryPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: #d8b46a;
+}
+
+.summaryPrice span {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(244 239 231 / 0.5);
 }
 
 .summaryMeta {

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "rea
 import { useGallery } from "../gallery/store";
 import { ExpandIcon, PlanIcon } from "../gallery/icons";
 import { PRODUCTS, ROOMS } from "./path";
+import { formatPrice, WORKS } from "./studio";
 import gallery from "../gallery/gallery.module.css";
 import styles from "./showroom.module.css";
 
@@ -15,9 +16,12 @@ const canFullscreen = () => Boolean(document.fullscreenEnabled);
 function shownWork(store, id) {
   const base = PRODUCTS.find((w) => w.id === id);
   const f = store.featured;
-  if (!base || !f?.swap || f.slot !== id) return base;
-  const { title, artist, medium, size, image, aspect, page } = f.work;
-  return { ...base, title, artist, medium, size, image, aspect, page };
+  if (!base) return base;
+  // (the catalogue's own entry for the work hanging there: its price)
+  const own = f?.swap && f.slot === id ? f.work : WORKS.find((w) => w.image === base.image);
+  if (!own) return base;
+  const { title, artist, medium, size, image, aspect, page, price, inStock } = own;
+  return { ...base, title, artist, medium, size, image, aspect, page, price, inStock };
 }
 
 /**
@@ -73,6 +77,7 @@ export function ShowroomOverlay() {
               </Fragment>
             ))}
           </p>
+          {w.price > 0 && <p className={styles.labelPrice}>{w.inStock === false ? "Sold" : formatPrice(w)}</p>}
         </aside>
       ))}
 

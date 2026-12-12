@@ -22,18 +22,6 @@ const Scene = dynamic(loadScene, { ssr: false });
 const MODEL_URL = "/showroom/model/showroom.glb";
 const SKY_URL = "/showroom/sky.webp";
 
-/**
- * Starts fetching what the walk needs (its code, the model, the garden view)
- * before it is opened, so it is ready, or nearly, when it is: the artwork's
- * page calls this as the pointer comes to "View in a home", and once the page
- * is idle on a computer.
- */
-export function warmShowroom() {
-  preload(MODEL_URL, { as: "fetch", crossOrigin: "anonymous" });
-  preload(SKY_URL, { as: "image" });
-  loadScene();
-}
-
 const noSubscribe = () => () => {};
 
 function detectMode() {

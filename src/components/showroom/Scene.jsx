@@ -26,7 +26,7 @@ import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLigh
 import "./grade";
 import People, { stagePeople } from "../gallery/People";
 import { frameOnScreen, labelSpot, placeLabels } from "../gallery/labels";
-import { DOORS, FOV, PRODUCTS, samplePath } from "./path";
+import { DOORS, FOV, frameWork, PRODUCTS, samplePath } from "./path";
 import { RESIDENT_URLS, RESIDENTS } from "./residents";
 import { coverUv } from "./studio";
 // (the showroom's store is provided through the gallery's context, so the shared header finds it too)
@@ -234,7 +234,10 @@ async function hangFeatured(scene, featured, isCancelled) {
     for (const o of old.hidden) o.visible = true;
     scene.userData.featured = null;
   }
-  for (const w of PRODUCTS) FRAME_CORNERS.set(w.id, cornersOf(v3(w.centre), v3(w.right), v3(w.normal), w.frameSize));
+  for (const w of PRODUCTS) {
+    FRAME_CORNERS.set(w.id, cornersOf(v3(w.centre), v3(w.right), v3(w.normal), w.frameSize));
+    frameWork(w.id, w.frameSize);
+  }
   if (!map) return true;
 
   const { slot, work } = featured;
@@ -309,6 +312,8 @@ async function hangFeatured(scene, featured, isCancelled) {
     },
   };
   FRAME_CORNERS.set(slot, cornersOf(centre, right, normal, [w + 2 * f, h + 2 * f]));
+  // (and the walk's stop there framed for it, close as for any other)
+  frameWork(slot, [w + 2 * f, h + 2 * f]);
   return true;
 }
 

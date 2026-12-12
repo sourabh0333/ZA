@@ -2,8 +2,8 @@ import catalogue from "../gallery/data/catalogue.json";
 
 // What the "Design your wall" studio offers: paints, frames, mounts and the
 // Zigguratss catalogue's works at their real sizes. A design is
-// { wall, art, frame, mount } and lives in the page's address (?wall=sage...),
-// so it can be shared and reopened.
+// { room, wall, art, frame, mount } and lives in the page's address
+// (?room=bedroom&wall=sage...), so it can be shared and reopened.
 
 /** Paint colours (sRGB), a curated range of the usual interior shades. */
 export const PAINTS = [
@@ -15,6 +15,18 @@ export const PAINTS = [
   { id: "olive", name: "Olive", hex: "#6e7151" },
   { id: "midnight", name: "Midnight", hex: "#2e3a4f" },
   { id: "charcoal", name: "Charcoal", hex: "#3a3836" },
+];
+
+/**
+ * The rooms of a home the work can be tried in, each with its own wall and
+ * furniture (WallScene.jsx); the side walls in the chosen paint. `wall` is
+ * the back wall's finish, `depth` how far it stands out (metres), so the work
+ * hangs clear of it.
+ */
+export const SETTINGS = [
+  { id: "living", name: "Living room", note: "Painted plaster over a walnut sideboard", wall: "paint", depth: 0 },
+  { id: "bedroom", name: "Bedroom", note: "A panelled wall over the bed", wall: "panel", depth: 0.035 },
+  { id: "dining", name: "Dining room", note: "Exposed brick over the dining table", wall: "brick", depth: 0.02 },
 ];
 
 /**
@@ -67,6 +79,11 @@ export function coverUv(imageAspect, canvasAspect) {
   return { repeat: [1, y], offset: [0, (1 - y) / 2] };
 }
 
+// A work's price as zigguratss.com shows it (rupees, Indian grouping: ₹1,69,000),
+// read from its page by scene/tools/fetch-prices.mjs
+const RUPEES = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+export const formatPrice = (w) => (w.price ? RUPEES.format(w.price) : "");
+
 /** The catalogue's works with their real size in centimetres (trueSize) and their shape. */
 export const WORKS = catalogue.map((w) => {
   const [width, height] = trueSize(w);
@@ -74,20 +91,21 @@ export const WORKS = catalogue.map((w) => {
   return { ...w, width, height, shape };
 });
 
-export const DEFAULT = { wall: "greige", art: WORKS[0].id, frame: "walnut", mount: "slim" };
+export const DEFAULT = { room: "living", wall: "greige", art: WORKS[0].id, frame: "walnut", mount: "slim" };
 
 /** A design from the page's address (anything missing or unknown falls back to `defaults`). */
 export function fromSearch(search, defaults = DEFAULT) {
   const q = new URLSearchParams(search);
   const pick = (key, list) => (list.some((x) => x.id === q.get(key)) ? q.get(key) : defaults[key]);
   const wall = /^[0-9a-f]{6}$/i.test(q.get("wall") ?? "") ? `#${q.get("wall")}` : pick("wall", PAINTS);
-  return { wall, art: pick("art", WORKS), frame: pick("frame", FRAMES), mount: pick("mount", MOUNTS) };
+  return { room: pick("room", SETTINGS), wall, art: pick("art", WORKS), frame: pick("frame", FRAMES), mount: pick("mount", MOUNTS) };
 }
 
 /** The page's address for a design, keeping whatever else the address says (an artwork page's view). */
 export function toSearch(design, search = "") {
   const q = new URLSearchParams(search);
   q.set("wall", design.wall.startsWith("#") ? design.wall.slice(1) : design.wall);
+  q.set("room", design.room);
   q.set("art", design.art);
   q.set("frame", design.frame);
   q.set("mount", design.mount);

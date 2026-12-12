@@ -525,11 +525,14 @@ for i, y in enumerate((7.95, 9.05)):
 place("coffee_table_round_01", "CoffeeTable", [at(2.95, 8.5, 0.012, 0, 0.82)])
 place("mid_century_lounge_chair", "LoungeChair", [at(2.85, 6.65, 0.012, 80), at(2.85, 10.35, 0.012, -80)])
 place("ceramic_vase_04", "TableVase", [at(3.1, 8.35, 0.42, 0, 0.7)])
-# a side table and a reading lamp by the sofa, plants by the glass
+# a side table by the sofa, plants by the glass
 cylinder("SideTable", G, M["travertine"], 0.24, 0.5, Matrix.Translation((SOFA_X + 0.05, 10.25, 0.0)), segments=32)
-cylinder("FloorLampStem", G, M["brass"], 0.012, 1.55, Matrix.Translation((SOFA_X + 0.25, 6.85, 0.0)), segments=10)
-cylinder("FloorLampBase", G, M["brass"], 0.16, 0.02, Matrix.Translation((SOFA_X + 0.25, 6.85, 0.0)), segments=24)
-cylinder("FloorLampShade", G, M["lamp_shade"], 0.2, 0.28, Matrix.Translation((SOFA_X + 0.25, 6.85, 1.45)), segments=28, radius2=0.17)
+# (the reading lamp in the corner by the south lounge chair, beside the
+# sideboard: clear of the walk, which crosses the room in front of the sofa)
+LAMP = (3.3, 5.75)
+cylinder("FloorLampStem", G, M["brass"], 0.012, 1.55, Matrix.Translation((*LAMP, 0.0)), segments=10)
+cylinder("FloorLampBase", G, M["brass"], 0.16, 0.02, Matrix.Translation((*LAMP, 0.0)), segments=24)
+cylinder("FloorLampShade", G, M["lamp_shade"], 0.2, 0.28, Matrix.Translation((*LAMP, 1.45)), segments=28, radius2=0.17)
 place("potted_plant_02", "BigPlant", [at(6.6, 11.6, 0.0, -60, 1.2)])
 place("potted_plant_01", "Tree", [at(0.9, 11.55, 0.0, 30, 1.25)])
 # the sideboard on the south wall, its work above (west of the lounge chair,
