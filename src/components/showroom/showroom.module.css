@@ -465,22 +465,6 @@
   color: rgb(244 239 231 / 0.6);
 }
 
-/* the price, under the title in every view (and kept on phones, where the artist goes) */
-.modalPrice {
-  justify-self: start;
-  margin-top: 2px;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: #d8b46a;
-}
-
-a.modalPrice {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .modalClose {
   flex: none;
   display: grid;

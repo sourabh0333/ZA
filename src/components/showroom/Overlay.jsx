@@ -4,10 +4,14 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "rea
 import { useGallery } from "../gallery/store";
 import { ExpandIcon, PlanIcon } from "../gallery/icons";
 import { PRODUCTS, ROOMS } from "./path";
+import catalogue from "../gallery/data/catalogue.json";
 import gallery from "../gallery/gallery.module.css";
 import styles from "./showroom.module.css";
 
 const noSubscribe = () => () => {};
+// each work's price, as the Zigguratss catalogue lists it, by its page there
+// (the home's own works and the catalogue's are matched by that page)
+const PRICES = new Map(catalogue.filter((w) => w.price).map((w) => [w.page, w.price]));
 // iPhone Safari (and some in-app browsers) cannot take a page fullscreen
 const canFullscreen = () => Boolean(document.fullscreenEnabled);
 
@@ -16,8 +20,8 @@ function shownWork(store, id) {
   const base = PRODUCTS.find((w) => w.id === id);
   const f = store.featured;
   if (!base || !f?.swap || f.slot !== id) return base;
-  const { title, artist, medium, size, image, aspect, page } = f.work;
-  return { ...base, title, artist, medium, size, image, aspect, page };
+  const { title, artist, medium, size, image, aspect, page, price } = f.work;
+  return { ...base, title, artist, medium, size, image, aspect, page, price };
 }
 
 /**
@@ -73,6 +77,7 @@ export function ShowroomOverlay() {
               </Fragment>
             ))}
           </p>
+          {(w.price ?? PRICES.get(w.page)) && <p className={gallery.artLabelPrice}>{w.price ?? PRICES.get(w.page)}</p>}
         </aside>
       ))}
 

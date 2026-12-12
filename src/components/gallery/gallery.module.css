@@ -873,6 +873,15 @@
   color: rgb(244 239 231 / 0.78);
 }
 
+/* the work's price, on the showroom's labels */
+.artLabelPrice {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #d8b46a;
+}
+
 .artLabelMeta {
   display: flex;
   flex-wrap: wrap;
