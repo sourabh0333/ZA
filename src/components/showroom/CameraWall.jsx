@@ -12,7 +12,8 @@ import styles from "./showroom.module.css";
 //
 // The work stays on the wall it was hung on: the phone's orientation sensor
 // says which way the camera faces, and the work keeps its direction in the
-// room, sliding out of view as the phone turns away, an arrow at the edge
+// room, sliding out of view as the phone turns away (always square to the
+// screen, never tilted), an arrow at the edge
 // pointing back to it; "Hang it here" moves it onto the wall in view. The
 // sensor gives turning, not moving through the room, so it does not grow as
 // the visitor walks up to the wall. Without the sensor (or permission for
@@ -45,7 +46,6 @@ function problem(error) {
 const EULER = new Euler();
 const OUT_OF_BACK = new Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
 const Z = new Vector3(0, 0, 1);
-const UP = new Vector3(0, 1, 0);
 function cameraRotation({ alpha, beta, gamma }, screenAngle, out) {
   EULER.set(MathUtils.degToRad(beta), MathUtils.degToRad(alpha), -MathUtils.degToRad(gamma), "YXZ");
   out.setFromEuler(EULER).multiply(OUT_OF_BACK);
@@ -160,7 +160,6 @@ export default function CameraWall({ work, motion, onClose }) {
       el.style.borderWidth = `${(w * FRAME_CM) / (work.width + 2 * FRAME_CM)}px`;
       let x = st.at.x;
       let y = st.at.y;
-      let roll = 0;
       let out = false;
       let toward = 0;
       if (st.dir && st.target) {
@@ -173,12 +172,12 @@ export default function CameraWall({ work, motion, onClose }) {
           x = W / 2 + (f * v.x) / -v.z;
           y = H / 2 - (f * v.y) / -v.z;
         }
-        const up = UP.clone().applyQuaternion(inv);
-        roll = Math.atan2(up.x, up.y);
         out = v.z >= -0.05 || x < -w / 2 || x > W + w / 2 || y < -h / 2 || y > H + h / 2;
         toward = Math.atan2(v.x, v.y);
       }
-      el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0) rotate(${-roll}rad)`;
+      // (always square to the screen: turned to the room's level, it tilted with
+      // every wobble of the sensor even while the phone was held straight)
+      el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0)`;
       el.style.visibility = out ? "hidden" : "visible";
       if (arrowRef.current) arrowRef.current.style.transform = `translate(-50%, -50%) rotate(${toward}rad)`;
       if (out !== st.away) {
