@@ -116,6 +116,14 @@ function ViewModal({ work, view, onShow, onClose }) {
             <span className={styles.modalTitle}>
               <strong>{work.title}</strong>
               <span>{work.artist}</span>
+              {/* the price, in all three views (where the catalogue has none yet, its page on zigguratss.com) */}
+              {work.price ? (
+                <em className={styles.modalPrice}>{work.price}</em>
+              ) : (
+                <a className={styles.modalPrice} href={work.page} target="_blank" rel="noopener noreferrer">
+                  See price
+                </a>
+              )}
             </span>
           </div>
           <div className={styles.viewTabs}>
