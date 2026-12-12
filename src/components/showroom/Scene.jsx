@@ -85,8 +85,10 @@ const WINDOWS = [
 const PEOPLE_LIGHT = 0.8;
 // The work the visitor came from, when the home does not already hang it
 // (store.featured), goes in its slot (path.js FEATURE_SLOT) in place of the
-// model's own, framed as that one, at its true size: smaller if the wall has
-// not the room (the slot's space, frame included). Frames as the build's.
+// model's own, framed as that one, at its true size: smaller only if the wall
+// has not the room (the slot's space, frame included); a small work is not lost
+// on the wall, as the walk's stop frames it close for its size (path.js
+// frameWork). Frames as the build's.
 const FRAME_DEPTH = 0.045;
 const frameWidth = (w, h) => 0.025 + 0.01 * Math.max(w, h);
 const UP = new Vector3(0, 1, 0);
@@ -485,9 +487,13 @@ const GL = {
 };
 
 export default function Scene({ onReady }) {
-  // one canvas pixel per CSS pixel at first, sharper (up to 1.5) once frames show the headroom
-  const [maxDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5));
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1));
+  // As sharp as the screen from the start, up to 1.5 canvas pixels per CSS pixel
+  // (2 where the screen is that dense and the frames keep up), back to 1 only
+  // if the frames show the device struggling. At 1 a phone's screen (about 3
+  // device pixels to a CSS pixel) showed the rooms and their works at a third
+  // of its resolution, blurred.
+  const [maxDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 2));
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5));
   const [live, setLive] = useState(false);
 
   return (

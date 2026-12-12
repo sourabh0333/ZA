@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Loaded by ar-usdz.mjs in a headless browser: each work's AR model in
+     (public/ar/<id>.glb), its iPhone version out (USDZ, posted back). -->
+<html>
+  <body>
+    <script type="importmap">
+      { "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+    </script>
+    <script type="module">
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
+
+      try {
+        const ids = new URLSearchParams(location.search).get("ids").split(",");
+        const loader = new GLTFLoader();
+        const exporter = new USDZExporter();
+        for (const id of ids) {
+          const { scene } = await loader.loadAsync(`/ar/${id}.glb`);
+          const usdz = await exporter.parseAsync(scene, {
+            // hung on a wall, not laid on the floor: Quick Look anchors it to a
+            // vertical plane, its front (+Z) facing out of the wall
+            ar: { anchoring: { type: "plane" }, planeAnchoring: { alignment: "vertical" } },
+            includeAnchoringProperties: true,
+            quickLookCompatible: true,
+            maxTextureSize: 1024,
+          });
+          await fetch(`/out/${id}.usdz`, { method: "POST", body: usdz });
+        }
+        window.done = "ok";
+      } catch (e) {
+        window.failed = `${e.message}\n${e.stack}`;
+      }
+    </script>
+  </body>
+</html>

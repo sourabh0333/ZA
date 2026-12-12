@@ -5,7 +5,8 @@
 // its back at z = 0, so a phone's AR viewer hangs it flat on a wall
 // (model-viewer's ar-placement="wall").
 //   node scene/tools/ar-models.mjs [id ...]
-// writes public/ar/<id>.glb (only the works named, when any are). Plain glTF
+// writes public/ar/<id>.glb (only the works named, when any are; then run
+// scene/tools/ar-usdz.mjs for the iPhone copies, <id>.usdz). Plain glTF
 // with a JPEG texture and no compression, so every viewer opens it: Android's
 // Scene Viewer, WebXR, and model-viewer's own conversion to USDZ for iPhones.
 import path from "node:path";

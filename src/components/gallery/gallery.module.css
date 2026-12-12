@@ -873,6 +873,7 @@
   color: rgb(244 239 231 / 0.78);
 }
 
+/* the work's price, on the showroom's labels */
 .artLabelMeta {
   display: flex;
   flex-wrap: wrap;

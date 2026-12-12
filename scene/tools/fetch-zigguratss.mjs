@@ -1,7 +1,11 @@
 // Fetches artworks from zigguratss.com for the gallery's walls: each listed
-// painting's title, artist, medium, size and page, and its image, resized for
-// the web. The website hangs them in rotation (src/components/gallery/hanging.js).
+// painting's title, artist, medium, size, price and page, and its image,
+// resized for the web. The website hangs them in rotation
+// (src/components/gallery/hanging.js); the artwork pages show the price.
 // Run: node scene/tools/fetch-zigguratss.mjs [how many, default 80]
+//  or: node scene/tools/fetch-zigguratss.mjs --prices
+//      (only the prices of the works already in the catalogue, from their
+//      pages: scene/tools/fetch-prices.mjs)
 //
 // The listing pages carry every card's details as data attributes (the title,
 // image and size in cm) beside the artist's link; paging is done in the
@@ -10,6 +14,7 @@ import { mkdir, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { cardPrice } from "./prices.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT_DIR = path.join(root, "public", "gallery", "art");
@@ -58,7 +63,7 @@ function cards(html) {
       // the page's path names the medium: .../<medium>/<slug>-<id>
       const parts = page.replace(SITE, "").split("/").filter(Boolean);
       const medium = parts.length > 2 ? decode(parts[parts.length - 2].replace(/-+/g, " ")) : "";
-      return { id, page, image, title, artist, width, height, medium };
+      return { id, page, image, title, artist, width, height, medium, price: cardPrice(block) };
     })
     .filter((c) => c.id && c.image && c.title && !c.image.includes("{") && !c.title.includes("+"));
 }
@@ -70,6 +75,13 @@ async function exists(file) {
   } catch {
     return false;
   }
+}
+
+// --prices: the catalogue's works as they are, each with the price and stock
+// its own page shows (fetch-prices.mjs, which this runs)
+if (process.argv.includes("--prices")) {
+  await import("./fetch-prices.mjs");
+  process.exit(0);
 }
 
 await mkdir(OUT_DIR, { recursive: true });
@@ -109,6 +121,8 @@ for (const c of seen.values()) {
       medium: c.medium ? c.medium[0].toUpperCase() + c.medium.slice(1) : "",
       size: c.width && c.height ? `${cm(c.width)} × ${cm(c.height)} cm` : "",
       page: c.page,
+      // (the card's price, in rupees; fetch-prices.mjs reads each page's, and its stock)
+      ...(c.price ? { price: c.price } : {}),
       image: `/gallery/art/z${c.id}.webp`,
       aspect: +aspect.toFixed(3),
     });
